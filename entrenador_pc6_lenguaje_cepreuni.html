@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Entrenador interactivo para la PC6 de Lenguaje CEPRE-UNI: temas X al XVII, módulos de preparación y simulacros aleatorios de 7 preguntas hasta lograr 7/7." />
+  <title>Entrenador PC6 Lenguaje · CEPRE-UNI</title>
+  <style>
+    :root{
+      --bg:#f4f6f8;
+      --surface:#ffffff;
+      --surface-2:#eef2f6;
+      --text:#17212b;
+      --muted:#5b6876;
+      --line:#d9e0e7;
+      --brand:#163a5f;
+      --brand-2:#245c8f;
+      --accent:#b98516;
+      --ok:#176b45;
+      --ok-bg:#e9f7f0;
+      --bad:#a23832;
+      --bad-bg:#fff0ef;
+      --warn:#8a5b00;
+      --warn-bg:#fff7df;
+      --shadow:0 12px 32px rgba(17,34,51,.10);
+      --radius:16px;
+      --radius-sm:10px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      line-height:1.55;
+    }
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    a{color:var(--brand-2)}
+    .app-shell{min-height:100vh}
+    .topbar{
+      position:sticky;top:0;z-index:30;
+      background:rgba(255,255,255,.94);
+      border-bottom:1px solid var(--line);
+      backdrop-filter:blur(14px);
+    }
+    .topbar-inner{
+      max-width:1180px;margin:auto;padding:12px 20px;
+      display:flex;align-items:center;gap:18px;justify-content:space-between;
+    }
+    .brand{display:flex;align-items:center;gap:12px;min-width:250px}
+    .brand-mark{
+      width:42px;height:42px;border-radius:12px;
+      background:linear-gradient(145deg,var(--brand),var(--brand-2));
+      color:white;display:grid;place-items:center;font-weight:800;letter-spacing:.5px;
+      box-shadow:0 6px 16px rgba(22,58,95,.25);
+    }
+    .brand-title{font-weight:800;line-height:1.15}
+    .brand-sub{font-size:.78rem;color:var(--muted);margin-top:2px}
+    .nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+    .nav button{
+      border:0;background:transparent;color:var(--muted);padding:9px 12px;border-radius:10px;font-weight:650;
+    }
+    .nav button:hover,.nav button.active{background:var(--surface-2);color:var(--brand)}
+    main{max-width:1180px;margin:auto;padding:28px 20px 64px}
+    .view{display:none}
+    .view.active{display:block}
+    .hero{
+      background:linear-gradient(135deg,#102f4e 0%,#1d517e 65%,#356d9c 100%);
+      color:white;border-radius:24px;padding:34px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+    }
+    .hero:after{
+      content:"";position:absolute;right:-90px;top:-120px;width:320px;height:320px;border-radius:50%;
+      border:48px solid rgba(255,255,255,.07);
+    }
+    .eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;font-weight:800;opacity:.8}
+    h1,h2,h3,h4{line-height:1.2;margin:0 0 12px}
+    h1{font-size:clamp(2rem,4vw,3.35rem);max-width:820px}
+    h2{font-size:clamp(1.55rem,2.5vw,2.2rem)}
+    h3{font-size:1.18rem}
+    p{margin:0 0 14px}
+    .hero p{max-width:820px;color:#e8f0f7;font-size:1.03rem}
+    .hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;position:relative;z-index:2}
+    .btn{
+      border:1px solid transparent;border-radius:11px;padding:11px 16px;font-weight:750;
+      transition:transform .12s ease,box-shadow .12s ease,background .12s ease;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{background:var(--brand);color:#fff;box-shadow:0 7px 18px rgba(22,58,95,.22)}
+    .hero .btn-primary{background:#fff;color:var(--brand)}
+    .btn-secondary{background:var(--surface);color:var(--brand);border-color:var(--line)}
+    .hero .btn-secondary{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.25);color:white}
+    .btn-success{background:var(--ok);color:white}
+    .btn-danger{background:var(--bad);color:white}
+    .btn-ghost{background:transparent;border-color:var(--line);color:var(--muted)}
+    .btn-small{padding:7px 11px;font-size:.88rem}
+    .section{margin-top:28px}
+    .section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:14px}
+    .section-head p{color:var(--muted);max-width:720px;margin:0}
+    .grid{display:grid;gap:16px}
+    .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .card{
+      background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 5px 18px rgba(17,34,51,.045);
+    }
+    .stat-card{display:flex;gap:15px;align-items:center}
+    .stat-icon{width:44px;height:44px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font-size:1.2rem}
+    .stat-value{font-size:1.55rem;font-weight:850;line-height:1}
+    .stat-label{font-size:.86rem;color:var(--muted);margin-top:5px}
+    .method-card{border-top:4px solid var(--brand-2)}
+    .method-card .num{font-size:.75rem;color:var(--brand-2);font-weight:850;letter-spacing:.08em}
+    .muted{color:var(--muted)}
+    .small{font-size:.87rem}
+    .pill{
+      display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:.75rem;font-weight:780;
+      background:var(--surface-2);color:var(--brand);border:1px solid var(--line);
+    }
+    .pill.high{background:#eef5fb;color:#174f7d;border-color:#c9dceb}
+    .pill.rotate{background:#fff7df;color:#775000;border-color:#ecd99c}
+    .pill.ok{background:var(--ok-bg);color:var(--ok);border-color:#bddfce}
+    .pill.due{background:var(--warn-bg);color:var(--warn);border-color:#efd79b}
+    .progress-track{height:10px;border-radius:999px;background:#e7ecf1;overflow:hidden}
+    .progress-fill{height:100%;background:linear-gradient(90deg,var(--brand-2),#4d82ad);border-radius:999px;transition:width .35s ease}
+    .module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .module-card{position:relative;overflow:hidden}
+    .module-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--brand-2)}
+    .module-card.mastered:before{background:var(--ok)}
+    .module-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .topic-code{font-weight:900;color:var(--brand-2);letter-spacing:.06em}
+    .module-meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+    .module-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px}
+    .module-score{font-size:.82rem;color:var(--muted)}
+    .module-detail{display:none}
+    .module-detail.active{display:block}
+    .back-row{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+    .module-banner{background:linear-gradient(135deg,#eaf2f9,#f8fbfd);border:1px solid #cadbe9;border-radius:20px;padding:24px}
+    .module-banner h2{color:var(--brand)}
+    .learning-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:18px}
+    .recall-box{background:#fff9e8;border:1px solid #ebd598;border-radius:14px;padding:18px}
+    .recall-answer{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed #d6bc73}
+    .recall-answer.show{display:block}
+    .rule-list{margin:8px 0 0;padding-left:20px}
+    .rule-list li{margin:7px 0}
+    .trap-list{display:grid;gap:9px;margin-top:10px}
+    .trap{padding:10px 12px;border-radius:10px;background:var(--bad-bg);border-left:4px solid var(--bad);font-size:.91rem}
+    .worked{background:#eef7f2;border:1px solid #c8e0d4;border-radius:14px;padding:17px}
+    .worked strong{color:var(--ok)}
+    .practice-wrap{margin-top:18px}
+    .question-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 6px 20px rgba(17,34,51,.05)}
+    .q-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:10px}
+    .q-number{font-size:.78rem;font-weight:850;color:var(--brand-2);text-transform:uppercase;letter-spacing:.08em}
+    .q-topic{font-size:.76rem;color:var(--muted)}
+    .stem{font-family:Georgia,"Times New Roman",serif;font-size:1.07rem;line-height:1.62;margin:10px 0 15px}
+    .options{display:grid;gap:9px}
+    .option{
+      display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:#fff;
+      transition:border .12s ease,background .12s ease;
+    }
+    .option:hover{border-color:#aac2d6;background:#f7fafc}
+    .option input{margin-top:4px;accent-color:var(--brand)}
+    .option.correct{background:var(--ok-bg);border-color:#9fceb7}
+    .option.incorrect{background:var(--bad-bg);border-color:#e1aaa6}
+    .confidence{display:flex;align-items:center;gap:10px;margin:15px 0 0;flex-wrap:wrap}
+    .confidence select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:white}
+    .feedback{display:none;margin-top:14px;border-radius:12px;padding:14px 15px}
+    .feedback.show{display:block}
+    .feedback.good{background:var(--ok-bg);border:1px solid #b8ddca}
+    .feedback.bad{background:var(--bad-bg);border:1px solid #e5b3af}
+    .feedback h4{margin-bottom:6px}
+    .practice-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:15px;flex-wrap:wrap}
+    .exam-start{
+      max-width:820px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:var(--shadow)
+    }
+    .exam-features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+    .exam-feature{background:var(--surface-2);border-radius:12px;padding:14px;text-align:center}
+    .exam-feature strong{display:block;font-size:1.15rem;color:var(--brand)}
+    .setting-row{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+    .switch{position:relative;width:48px;height:27px;display:inline-block}
+    .switch input{opacity:0;width:0;height:0}
+    .slider{position:absolute;inset:0;background:#cbd4dc;border-radius:999px;transition:.2s}
+    .slider:before{content:"";position:absolute;width:21px;height:21px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+    .switch input:checked + .slider{background:var(--brand-2)}
+    .switch input:checked + .slider:before{transform:translateX(21px)}
+    .exam-panel{display:none}
+    .exam-panel.active{display:block}
+    .exam-sticky{
+      position:sticky;top:74px;z-index:20;background:rgba(244,246,248,.95);backdrop-filter:blur(10px);
+      display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:16px;
+    }
+    .timer{font-variant-numeric:tabular-nums;font-weight:900;color:var(--brand);font-size:1.08rem}
+    .exam-questions{display:grid;gap:16px}
+    .exam-submit{display:flex;justify-content:center;margin-top:22px}
+    .unanswered{outline:3px solid #e8b34c;outline-offset:2px}
+    .result-hero{text-align:center;padding:28px;border-radius:20px;background:linear-gradient(135deg,#edf5fb,#fff);border:1px solid #cbddea}
+    .result-score{font-size:3.5rem;font-weight:950;color:var(--brand);line-height:1}
+    .result-perfect{background:linear-gradient(135deg,#e8f7ef,#fbfffd);border-color:#b9ddca}
+    .result-perfect .result-score{color:var(--ok)}
+    .review-list{display:grid;gap:14px;margin-top:18px}
+    .review-item{border:1px solid var(--line);border-radius:14px;padding:17px;background:white}
+    .review-item.wrong{border-left:5px solid var(--bad)}
+    .review-item.right{border-left:5px solid var(--ok)}
+    .answer-line{padding:8px 10px;border-radius:8px;margin-top:8px;font-size:.92rem}
+    .answer-line.user-wrong{background:var(--bad-bg)}
+    .answer-line.correct-answer{background:var(--ok-bg)}
+    .next-exam{margin-top:18px;background:var(--warn-bg);border:1px solid #ebd18d;border-radius:14px;padding:18px}
+    .topic-bars{display:grid;gap:12px}
+    .topic-row{display:grid;grid-template-columns:270px 1fr 66px;gap:12px;align-items:center}
+    table{width:100%;border-collapse:collapse}
+    th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+    th{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+    .empty{text-align:center;padding:34px;color:var(--muted)}
+    .reference-list{padding-left:22px}
+    .reference-list li{margin:10px 0}
+    .notice{background:#eef5fb;border:1px solid #c9dceb;border-left:5px solid var(--brand-2);padding:14px 16px;border-radius:12px}
+    .warning{background:var(--warn-bg);border:1px solid #ecd99c;border-left:5px solid var(--accent);padding:14px 16px;border-radius:12px}
+    .footer-note{text-align:center;color:var(--muted);font-size:.82rem;margin-top:38px}
+    .toast{position:fixed;right:20px;bottom:20px;z-index:100;background:#17212b;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s}
+    .toast.show{opacity:1;transform:translateY(0)}
+    @media(max-width:900px){
+      .grid-3,.grid-2,.module-grid,.learning-layout{grid-template-columns:1fr}
+      .exam-features{grid-template-columns:1fr}
+      .topic-row{grid-template-columns:180px 1fr 55px}
+      .topbar-inner{align-items:flex-start;flex-direction:column}
+      .brand{min-width:0}
+      .nav{justify-content:flex-start}
+      .exam-sticky{top:126px}
+    }
+    @media(max-width:600px){
+      main{padding:18px 12px 50px}
+      .hero{padding:25px 20px;border-radius:18px}
+      .card,.question-card,.exam-start{padding:17px}
+      .topic-row{grid-template-columns:1fr}
+      .topbar-inner{padding:10px 12px}
+      .nav button{padding:7px 8px;font-size:.84rem}
+      .exam-sticky{top:123px;align-items:flex-start;flex-direction:column}
+      .section-head{align-items:flex-start;flex-direction:column}
+    }
+    @media print{
+      .topbar,.hero-actions,.nav,.btn,.exam-sticky,.footer-note{display:none!important}
+      body{background:white}
+      main{max-width:none;padding:0}
+      .card,.question-card{box-shadow:none;break-inside:avoid}
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">PC6</div>
+        <div>
+          <div class="brand-title">Entrenador de Lenguaje</div>
+          <div class="brand-sub">CEPRE-UNI · Temas X–XVII · dominio 7/7</div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Navegación principal">
+        <button data-view="home" class="active">Inicio</button>
+        <button data-view="modules">Módulos</button>
+        <button data-view="exam">Simulacro</button>
+        <button data-view="progress">Progreso</button>
+        <button data-view="sources">Fuentes</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <div class="eyebrow">Preparación adaptativa</div>
+        <h1>Aprende las reglas, discrimina las trampas y repite hasta alcanzar 7/7.</h1>
+        <p>La ruta combina recuperación activa, ejemplos razonados, práctica espaciada, intercalado de temas y aprendizaje por dominio. El simulacro reproduce los formatos observados en las PC6 de 2025-1, 2025-2 y 2026-1, sin copiar sus preguntas.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="showView('modules')">Empezar preparación</button>
+          <button class="btn btn-secondary" onclick="showView('exam')">Ir al simulacro</button>
+        </div>
+      </div>
+
+      <div class="section grid grid-3" id="home-stats"></div>
+
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <h2>Ruta de aprendizaje</h2>
+            <p>Cada etapa tiene una función cognitiva distinta. No conviene reemplazarla por relectura pasiva.</p>
+          </div>
+        </div>
+        <div class="grid grid-3">
+          <article class="card method-card"><div class="num">01 · RECUPERAR</div><h3>Intenta antes de mirar</h3><p class="muted">Cada módulo comienza con una pregunta de recuerdo. El esfuerzo de recuperar fortalece la retención más que volver a leer sin intentar responder.</p></article>
+          <article class="card method-card"><div class="num">02 · COMPRENDER</div><h3>Regla + contraste</h3><p class="muted">Las reglas se presentan junto con su error típico: sujeto frente a OD, adverbio frente a adjetivo, gerundio simultáneo frente a posterior.</p></article>
+          <article class="card method-card"><div class="num">03 · APLICAR</div><h3>Ejemplo trabajado</h3><p class="muted">Se muestra el procedimiento de decisión y luego se retira la ayuda mediante una práctica breve de cinco ítems.</p></article>
+          <article class="card method-card"><div class="num">04 · CALIBRAR</div><h3>Declara tu confianza</h3><p class="muted">Antes de recibir retroalimentación, registra confianza baja, media o alta. Un error con confianza alta se guarda como concepto peligroso.</p></article>
+          <article class="card method-card"><div class="num">05 · ESPACIAR</div><h3>Vuelve cuando corresponde</h3><p class="muted">El sistema programa revisiones crecientes. Un módulo fallado reaparece pronto; uno dominado se revisa después.</p></article>
+          <article class="card method-card"><div class="num">06 · DOMINAR</div><h3>Simulacro hasta 7/7</h3><p class="muted">Si el resultado no es perfecto, se prepara otro simulacro de siete preguntas con mayor peso en los temas fallados.</p></article>
+        </div>
+      </div>
+
+      <div class="section grid grid-2">
+        <article class="card">
+          <h3>Revisión recomendada hoy</h3>
+          <div id="due-list" class="muted"></div>
+        </article>
+        <article class="card">
+          <h3>Criterio de selección del simulacro</h3>
+          <p class="muted">Los temas XII, XIII, XIV y XVI forman el núcleo recurrente de la muestra histórica aportada. Los temas X, XI, XV y XVII rotan para asegurar cobertura. Esta matriz es pedagógica, no una distribución oficial.</p>
+          <div class="module-meta"><span class="pill high">Núcleo recurrente</span><span class="pill rotate">Cobertura rotativa</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-modules" class="view">
+      <div id="module-list-view">
+        <div class="section-head">
+          <div><div class="eyebrow muted">Preparación</div><h2>Módulos X–XVII</h2><p>Abre un módulo, responde el reto de recuperación, estudia el mapa de decisión y completa cinco preguntas de dominio.</p></div>
+          <button class="btn btn-ghost btn-small" onclick="print()">Imprimir vista</button>
+        </div>
+        <div id="module-grid" class="module-grid"></div>
+      </div>
+      <div id="module-detail" class="module-detail"></div>
+    </section>
+
+    <section id="view-exam" class="view">
+      <div id="exam-start-panel" class="exam-panel active">
+        <div class="exam-start">
+          <div class="eyebrow muted">Simulacro adaptativo</div>
+          <h2>7 preguntas · estilo CEPRE-UNI</h2>
+          <p class="muted">No se muestra retroalimentación durante el examen. Al finalizar recibirás la clave razonada. Si no logras 7/7, el sistema deja preparado otro simulacro centrado en tus errores.</p>
+          <div class="exam-features">
+            <div class="exam-feature"><strong>7</strong><span>preguntas</span></div>
+            <div class="exam-feature"><strong>A–E</strong><span>cinco alternativas</span></div>
+            <div class="exam-feature"><strong>100 %</strong><span>meta de dominio</span></div>
+          </div>
+          <div class="setting-row">
+            <div><strong>Reloj de 12 minutos</strong><div class="small muted">Opcional; al llegar a cero se entrega automáticamente.</div></div>
+            <label class="switch"><input id="timer-toggle" type="checkbox" checked><span class="slider"></span></label>
+          </div>
+          <div class="notice small" id="pending-notice" style="display:none;margin:14px 0"></div>
+          <button class="btn btn-primary" style="width:100%;margin-top:18px" onclick="startExam()">Comenzar simulacro</button>
+        </div>
+      </div>
+      <div id="exam-live-panel" class="exam-panel"></div>
+      <div id="exam-result-panel" class="exam-panel"></div>
+    </section>
+
+    <section id="view-progress" class="view">
+      <div class="section-head">
+        <div><div class="eyebrow muted">Seguimiento</div><h2>Progreso y cuaderno de errores</h2><p>Los datos se guardan solo en este navegador mediante almacenamiento local.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-secondary btn-small" onclick="exportProgress()">Exportar progreso</button>
+          <button class="btn btn-ghost btn-small" onclick="resetProgress()">Reiniciar datos</button>
+        </div>
+      </div>
+      <div id="progress-stats" class="grid grid-3"></div>
+      <div class="section card">
+        <h3>Precisión por tema</h3>
+        <div id="topic-bars" class="topic-bars"></div>
+      </div>
+      <div class="section card">
+        <h3>Historial de simulacros</h3>
+        <div id="attempt-history"></div>
+      </div>
+      <div class="section card">
+        <h3>Errores recientes</h3>
+        <div id="error-log"></div>
+      </div>
+    </section>
+
+    <section id="view-sources" class="view">
+      <div class="section-head"><div><div class="eyebrow muted">Sustento</div><h2>Fuentes académicas y alcance</h2><p>El contenido lingüístico sigue el criterio normativo de los materiales del ciclo; el diseño pedagógico se apoya en investigación sobre aprendizaje.</p></div></div>
+      <div class="grid grid-2">
+        <article class="card">
+          <h3>Material lingüístico</h3>
+          <ol class="reference-list small">
+            <li>CEPRE-UNI. <em>Libro 1 Ciclo Pre 2026-2 con claves</em>, Tema X: frase nominal y concordancia nominal.</li>
+            <li>CEPRE-UNI. <em>Libro 2 Ciclo Pre 2026-2</em>, Temas XI–XVII: verbo, verboides, preposición, adverbio, conjunción, oración simple, complementos, concordancia, puntuación, vicios y coordinación.</li>
+            <li>Muestras de PC6 proporcionadas por la usuaria: ciclos 2025-1, 2025-2 y 2026-1. Se usaron para identificar formatos, densidad de distractores y tipos de error; las preguntas de esta aplicación son originales.</li>
+          </ol>
+          <div class="warning small">Cuando una regla del material CEPRE-UNI adopta un criterio didáctico más restrictivo que otros enfoques normativos, el entrenador reproduce el criterio del curso, porque ese es el marco evaluado.</div>
+        </article>
+        <article class="card">
+          <h3>Diseño de aprendizaje</h3>
+          <ol class="reference-list small">
+            <li>Roediger, H. L., &amp; Karpicke, J. D. (2006). Test-enhanced learning. <em>Psychological Science, 17</em>(3), 249–255.</li>
+            <li>Cepeda, N. J., et al. (2006). Distributed practice in verbal recall tasks. <em>Psychological Bulletin, 132</em>(3), 354–380.</li>
+            <li>Dunlosky, J., et al. (2013). Improving students’ learning with effective learning techniques. <em>Psychological Science in the Public Interest, 14</em>(1), 4–58.</li>
+            <li>Sweller, J., &amp; Cooper, G. A. (1985). The use of worked examples as a substitute for problem solving. <em>Cognition and Instruction, 2</em>(1), 59–89.</li>
+            <li>Butler, A. C., &amp; Roediger, H. L. (2008). Feedback enhances the positive effects and reduces the negative effects of multiple-choice testing. <em>Memory &amp; Cognition, 36</em>, 604–616.</li>
+            <li>Bloom, B. S. (1968). <em>Learning for Mastery</em>. Evaluation Comment, 1(2).</li>
+          </ol>
+        </article>
+      </div>
+      <div class="section notice"><strong>Alcance:</strong> este recurso entrena el temario y el estilo detectado, pero no puede garantizar qué preguntas aparecerán en la evaluación oficial.</div>
+    </section>
+
+    <div class="footer-note">Entrenador offline · progreso almacenado en tu navegador · versión 1.0</div>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const TOPICS = ["X","XI","XII","XIII","XIV","XV","XVI","XVII"];
+const CORE_TOPICS = ["XII","XIII","XIV","XVI"];
+const LETTERS = ["A","B","C","D","E"];
+
+const MODULES = {
+  X: {
+    title:"Frase nominal y concordancia nominal", priority:"Rotativo",
+    recall:"Sin mirar apuntes: ¿qué categorías pueden funcionar como modificador directo y cuáles como modificador indirecto dentro de una frase nominal?",
+    recallAnswer:"MD: determinante, adjetivo o frase adjetiva. MI: frase preposicional, aposición explicativa o especificativa y proposición subordinada adjetiva.",
+    rules:[
+      "Localiza primero el núcleo: sustantivo o pronombre.",
+      "Todo determinante o adjetivo sin preposición que modifica al núcleo funciona como MD.",
+      "Las frases preposicionales y aposiciones funcionan como MI.",
+      "Simple/compuesta depende del número de núcleos; incompleja/compleja depende de la ausencia o presencia de MI.",
+      "En concordancia, decide qué sustantivos modifica realmente el adjetivo y luego aplica género y número."
+    ],
+    traps:["Confundir cantidad de palabras con cantidad de núcleos.","Tomar una frase preposicional como MD.","Hacer concordar el adjetivo con el sustantivo más cercano cuando está pospuesto y modifica a ambos."],
+    worked:"En «Las dos propuestas de innovación del laboratorio», <strong>propuestas</strong> es el núcleo; <strong>las</strong> y <strong>dos</strong> son MD; <strong>de innovación</strong> y <strong>del laboratorio</strong> son MI. Estructura: MD–MD–N–MI–MI."
+  },
+  XI: {
+    title:"Verbo: clases y conjugación", priority:"Rotativo",
+    recall:"¿Cómo diferencias un verbo copulativo de uno predicativo cuando aparece «estar» o «permanecer»?",
+    recallAnswer:"Es copulativo si exige un atributo que caracteriza o identifica al sujeto: «permanece tranquilo». Es predicativo si conserva significado léxico y lleva otro complemento: «permanece en la plaza».",
+    rules:[
+      "Transitivo: admite OD; intransitivo: no presenta OD.",
+      "Personal: tiene sujeto expreso o tácito; impersonal: carece de sujeto y va en singular.",
+      "El haber existencial es impersonal: hubo, había, habrá; no concuerda con el sustantivo posterior.",
+      "Conserva las vocales del infinitivo: alinear→alinearon; rociar→roció; pifiar→pifiaron.",
+      "Las terminaciones correctas de tú en pasado son -aste e -iste, sin s final."
+    ],
+    traps:["Clasificar «fue» sin decidir si procede de ser o ir.","Pluralizar haber existencial: «hubieron problemas».","Alterar secuencias vocálicas: «aliniaron», «roceó», «pifeó»."],
+    worked:"En «El director permanece sereno», <strong>sereno</strong> caracteriza al sujeto: verbo copulativo. En «El director permanece en la oficina», <strong>en la oficina</strong> expresa lugar: verbo predicativo."
+  },
+  XII: {
+    title:"Verboides y perífrasis verbal", priority:"Núcleo recurrente",
+    recall:"¿Qué condición permite distinguir «están revisando» de «desean revisar»?",
+    recallAnswer:"En «están revisando», auxiliar y gerundio forman una sola unidad verbal y expresan una acción. En «desean revisar», cada verbo mantiene significado propio; no hay perífrasis según el criterio del curso.",
+    rules:[
+      "Infinitivo: -ar, -er, -ir; participio: -ado, -ido, -to, -so, -cho; gerundio: -ando, -iendo, -yendo.",
+      "No confundas ser/hacer ni ver/haber dentro de construcciones con «ir a».",
+      "Deber + infinitivo expresa obligación; deber de + infinitivo, conjetura.",
+      "El gerundio es válido para acción anterior o simultánea; no para posterioridad ni para modificar un sustantivo.",
+      "En función adjetiva se prefieren participios irregulares como electo, impreso, extinto y predicho."
+    ],
+    traps:["Aceptar todo verbo conjugado + verboide como perífrasis.","Usar gerundio para una consecuencia posterior.","Usar «imprimido» como adjetivo en los ejercicios del curso."],
+    worked:"«Los técnicos están revisando el sistema» puede sustituirse por «lo revisan» y expresa una sola acción: perífrasis. «Los técnicos desean revisar el sistema» conserva dos significados: desean + revisar; no es perífrasis."
+  },
+  XIII: {
+    title:"Preposición, adverbio y conjunción", priority:"Núcleo recurrente",
+    recall:"Completa mentalmente: discrepar ___ una opinión; traducir un texto ___ francés; vivir cerca ___ la UNI.",
+    recallAnswer:"Discrepar de una opinión; traducir un texto al francés; vivir cerca de la UNI.",
+    rules:[
+      "Respeta el régimen: confiar en, soñar con, discrepar/disentir de, traducir al.",
+      "Dequeísmo: de innecesario antes de que. Queísmo: omisión de un de exigido.",
+      "Locuciones del curso: a base de, sobre la base de, en relación con / con relación a.",
+      "El adverbio es invariable: medio cansadas, bastante preocupados, demasiado extensas.",
+      "Adelante/atrás/abajo/arriba/afuera/adentro no llevan complemento con de; delante/detrás/debajo/encima/fuera/dentro sí.",
+      "y→e ante sonido /i/; o→u ante sonido /o/, con las excepciones indicadas por el curso."
+    ],
+    traps:["Elegir por costumbre oral: «cocina a gas», «pantalón a rayas».","Cambiar y por e ante hiedra o en «¿Y Inés?». ","Hacer concordar el adverbio: «medias cansadas»."],
+    worked:"En «Las postulantes llegaron medio cansadas», <strong>medio</strong> modifica al adjetivo «cansadas»; por tanto, es adverbio y no varía. «Medias cansadas» es el distractor típico."
+  },
+  XIV: {
+    title:"Oración simple I: sujeto y predicado", priority:"Núcleo recurrente",
+    recall:"En «A Julia le interesa la estadística», ¿cuál es el sujeto y cómo lo compruebas?",
+    recallAnswer:"El sujeto es «la estadística». Concuerda con el verbo: «A Julia le interesan las estadísticas». «A Julia» es OI, duplicado por «le».",
+    rules:[
+      "Reconoce el sujeto por concordancia, no por posición ni por significado de persona.",
+      "El vocativo queda fuera de la estructura sujeto–predicado.",
+      "Un sujeto puede estar pospuesto: «Llegaron los delegados».",
+      "Predicado nominal: verbo copulativo + atributo. Predicado verbal: verbo predicativo.",
+      "Una oración simple tiene un verbo conjugado; los verboides no añaden otra proposición."
+    ],
+    traps:["Tomar como sujeto una frase con a por referirse a una persona.","Confundir OD antepuesto con sujeto.","Clasificar todo uso de estar como copulativo."],
+    worked:"«Los resultados conocerán los postulantes». La concordancia de «conocerán» con «los postulantes» identifica el sujeto; «los resultados» responde ¿qué conocerán? y funciona como OD."
+  },
+  XV: {
+    title:"Oración simple II: complementos y concordancia", priority:"Rotativo",
+    recall:"¿Qué sustituciones pronominales distinguen OD y OI?",
+    recallAnswer:"OD se sustituye por lo, la, los o las. OI se sustituye o duplica por le o les y suele ir encabezado por a, al o para.",
+    rules:[
+      "OD: ¿qué? o ¿a quién? + verbo; sustitución por lo/la/los/las.",
+      "OI: beneficiario o perjudicado; sustitución por le/les.",
+      "Predicativo: cualidad vinculada a un verbo predicativo y al sujeto u OD.",
+      "Agente: frase con por en una pasiva perifrástica.",
+      "El verbo concuerda con el núcleo del sujeto, no con su MI.",
+      "Colectivo singular→verbo singular; cuantificador singular + MI plural puede admitir doble concordancia; mismo referente→singular."
+    ],
+    traps:["Confundir «a + persona» con OI: también puede ser OD.","Hacer concordar el verbo con «de + plural».","Confundir atributo con predicativo."],
+    worked:"«La secretaria envió los informes al director»: «los informes»→los envió, por eso es OD; «al director»→le envió los informes, por eso es OI."
+  },
+  XVI: {
+    title:"Signos de puntuación", priority:"Núcleo recurrente",
+    recall:"¿En qué tres lugares prohíbe el curso colocar dos puntos?",
+    recallAnswer:"Entre el verbo y su complemento en una enumeración no anticipada, después de una preposición y después de la conjunción «que».",
+    rules:[
+      "No se coloca coma entre sujeto y verbo.",
+      "La coma puede ser enumerativa, explicativa, vocativa, hiperbática, elíptica o conjuntiva.",
+      "El punto y coma separa enumeraciones complejas, proposiciones yuxtapuestas o coordinadas extensas.",
+      "Los dos puntos introducen enumeración anticipada, cita, saludo o relación lógica.",
+      "Distingue raya (incisos y diálogo) de guion (uniones léxicas, prefijo + sigla/nombre/cifra).",
+      "No combines etc. con puntos suspensivos."
+    ],
+    traps:["Poner dos puntos después de «que» o de una preposición.","Encerrar incisos con guiones cortos en vez de rayas.","Añadir una coma después de una conjunción simple: «pero, no»."],
+    worked:"«El coordinador informó: “La sesión será obligatoria”» es correcto porque el verbo de comunicación introduce una cita. «El coordinador informó que: la sesión…» es incorrecto: no se separa «que» de su proposición."
+  },
+  XVII: {
+    title:"Vicios del lenguaje y coordinación", priority:"Rotativo",
+    recall:"Diferencia con una frase: pleonasmo, ambigüedad e imprecisión léxica.",
+    recallAnswer:"Pleonasmo: repetición innecesaria. Ambigüedad: más de una interpretación. Imprecisión léxica: palabra vaga o inexacta donde se requiere otra más precisa.",
+    rules:[
+      "Anacoluto/solecismo: error de construcción, concordancia, preposición o pronombre.",
+      "Pleonasmo: información repetida sin función expresiva.",
+      "Ambigüedad: referente o relación sintáctica no identificable.",
+      "Barbarismo: pronunciación o escritura inadecuada; extranjerismo no adaptado sin cursiva o comillas.",
+      "Una oración compuesta tiene dos o más verbos conjugados.",
+      "Coordinada yuxtapuesta: signos; conjuntiva: nexo copulativo, disyuntivo, adversativo, distributivo o explicativo."
+    ],
+    traps:["Contar infinitivos como proposiciones independientes.","Confundir una enumeración nominal con coordinación de proposiciones.","No detectar loísmo, laísmo o leísmo como solecismos."],
+    worked:"«Compró pan y leche» tiene un solo verbo: oración simple. «Compró pan y preparó café» contiene dos verbos conjugados unidos por y: compuesta coordinada copulativa."
+  }
+};
+
+function Q(id,topic,sub,stem,options,answer,explanation,rule){return {id,topic,sub,stem,options,answer,explanation,rule};}
+
+const QUESTION_BANK = [
+  Q("X01","X","Estructura de FN","En la frase nominal <strong>«Las tres propuestas de innovación del laboratorio»</strong>, la estructura es",["MD–N–MD–MI–MI","MD–MD–N–MI–MI","MD–MD–N–MD–MI","N–MD–MD–MI–MI","MD–MD–MI–N–MI"],1,"«Propuestas» es núcleo; «las» y «tres» son MD; «de innovación» y «del laboratorio» son MI.","Primero localiza el núcleo; luego clasifica los elementos que lo modifican."),
+  Q("X02","X","Clases de FN","La frase nominal <strong>«la automatización y la robótica de la industria»</strong> es",["simple e incompleja","simple y compleja","compuesta e incompleja","compuesta y compleja","compuesta y atributiva"],3,"Tiene dos núcleos («automatización», «robótica»), por eso es compuesta; contiene el MI «de la industria», por eso es compleja.","Simple/compuesta depende de núcleos; incompleja/compleja, de MI."),
+  Q("X03","X","Concordancia nominal","Marque la alternativa que presenta concordancia nominal adecuada.",["La energía y la velocidad medidos fueron registradas.","El análisis y la evaluación realizadas fueron útiles.","El robot y el programa utilizados funcionaron bien.","La fuerza y el calor aplicadas alteraron la muestra.","El aula y el laboratorio amplias fueron cerrados."],2,"Dos sustantivos masculinos coordinados exigen adjetivo masculino plural: «el robot y el programa utilizados».","Adjetivo pospuesto que modifica dos sustantivos: plural; si hay géneros distintos, masculino plural."),
+  Q("X04","X","Adjetivo antepuesto","Complete con la forma que respeta la concordancia enseñada en el curso: «_____ lluvia y viento sorprendieron a los excursionistas».",["Intensos","Intensa","Intensas","Intenso","Intensivas"],1,"El adjetivo antepuesto a sustantivos comunes concuerda con el más cercano: «lluvia», femenino singular.","Adjetivo antepuesto a sustantivos comunes: concordancia con el sustantivo próximo."),
+  Q("X05","X","Adjetivo con guion","¿Qué expresión presenta uso adecuado del adjetivo compuesto por guion?",["relaciones políticas-económicas","relación político-económicas","relaciones político-económicas","relaciones políticos-económicas","relaciones política-económicas"],2,"Solo el segundo componente concuerda: «político» queda masculino singular; «económicas» concuerda con «relaciones».","En un adjetivo doble con guion, solo el segundo elemento varía."),
+  Q("X06","X","Concordancia con o","Señale la alternativa adecuada cuando los dos sustantivos unidos por <em>o</em> son equivalentes.",["La boleta o comprobante emitidas","El boleto o tique aéreo","La senda o camino señaladas","El examen o prueba corregidos","La vía o camino transitada"],1,"«Boleto» y «tique» son masculinos singulares y equivalentes; el adjetivo queda masculino singular: «aéreo».","Con o de equivalencia, el adjetivo concuerda en género y número con los sustantivos equivalentes."),
+  Q("X07","X","Modificador indirecto","¿En qué alternativa se ha subrayado un modificador indirecto de la frase nominal?",["<u>Las</u> estudiantes presentaron el proyecto.","Revisaron el informe <u>técnico</u>.","Luis, <u>el coordinador del taller</u>, abrió la sesión.","<u>Ellos</u> resolvieron el problema.","Entregaron <u>tres</u> solicitudes."],2,"La aposición explicativa «el coordinador del taller» modifica al núcleo «Luis» y funciona como MI.","Las aposiciones son modificadores indirectos."),
+
+  Q("XI01","XI","Clases de verbo","Relacione las oraciones con la clase de verbo resaltado.<br>I. Los postulantes <strong>resolvieron</strong> siete problemas.<br>II. <strong>Nevó</strong> durante la madrugada.<br>III. La rectora <strong>permanece</strong> tranquila.<br>IV. Las aves <strong>migraron</strong> al sur.<br><br>a. Impersonal &nbsp; b. Transitivo &nbsp; c. Intransitivo &nbsp; d. Copulativo",["Ia, IIb, IIIc, IVd","Ib, IIa, IIId, IVc","Ib, IIc, IIIa, IVd","Ic, IIa, IIId, IVb","Id, IIa, IIIb, IVc"],1,"«Resolvieron» lleva OD; «nevó» carece de sujeto; «permanece tranquila» lleva atributo; «migraron» no lleva OD.","Clasifica el verbo dentro de su oración, no de manera aislada."),
+  Q("XI02","XI","Ser e ir","¿En qué oración la forma <strong>fue</strong> pertenece al verbo <em>ir</em> y es predicativa?",["El decano fue muy prudente.","La exposición fue interesante.","El técnico fue al laboratorio central.","La investigadora fue la coordinadora.","El resultado fue inesperado."],2,"«Fue al laboratorio» expresa desplazamiento y procede de ir. En las demás, «fue» procede de ser y enlaza un atributo.","Las formas fui/fue/fuimos/fueron pueden proceder de ser o ir; decide por el complemento."),
+  Q("XI03","XI","Conjugación irregular","Marque la alternativa con conjugación verbal adecuada.",["La caja no cabió en el depósito.","El concierto satisfació al público.","El técnico deshizo la conexión defectuosa.","Los analistas preveyeron el resultado.","El atleta andó cinco kilómetros."],2,"Las formas correctas son «cupo», «satisfizo», «previeron» y «anduvo». «Deshizo» es correcta.","Usa el verbo modelo: caber/saber; satisfacer/hacer; prever/ver; andar/estar."),
+  Q("XI04","XI","Secuencias vocálicas","¿Qué enunciado conserva adecuadamente la secuencia vocálica del infinitivo?",["Los alumnos se aliniaron en el patio.","El jardinero roceó las plantas.","El dibujante delineó el plano completo.","Los asistentes pifearon al expositor.","El conductor voltió para mirar atrás."],2,"«Delineó» conserva las vocales de «delinear». Las formas correctas restantes serían alinearon, roció, pifiaron y volteó.","No sustituyas las vocales del infinitivo al conjugar."),
+  Q("XI05","XI","Terminaciones -aste/-iste","Señale la oración que presenta la segunda persona singular del pasado correctamente conjugada.",["¿Dijistes toda la verdad?","¿Terminaste el informe ayer?","¿Vinistes temprano a la reunión?","¿Vistes el nuevo laboratorio?","¿Salistes con tus compañeros?"],1,"Las terminaciones son -aste e -iste sin s final: terminaste, dijiste, viniste, viste, saliste.","Nunca añadas s a -aste/-iste."),
+  Q("XI06","XI","Haber impersonal","Marque la alternativa que presenta uso adecuado del verbo <em>haber</em> con sentido existencial.",["Hubieron reclamos durante la sesión.","Habrá nuevas vacantes el próximo mes.","Habían muchas personas en la puerta.","Habrán una reunión extraordinaria.","Hubieron tres sismos en la madrugada."],1,"El haber existencial es impersonal y permanece en singular: habrá nuevas vacantes.","Hubo, había, habrá, habría + sustantivo plural: siempre singular."),
+  Q("XI07","XI","Transitividad","¿Qué oración contiene un verbo transitivo?",["Los atletas corrieron por la avenida.","La niña sonrió durante la ceremonia.","El químico analizó las muestras de agua.","Ocurrió un accidente en la carretera.","Los invitados llegaron temprano."],2,"«Analizó» lleva el OD «las muestras de agua». Los demás verbos no presentan OD.","Verbo transitivo: la acción recae directamente sobre un OD."),
+
+  Q("XII01","XII","Perífrasis verbal","Indique en qué oración(es) se presenta perífrasis verbal.<br>I. Los postulantes desean resolver el examen.<br>II. Los docentes han revisado las prácticas.<br>III. Los técnicos están calibrando el equipo.<br>IV. Los alumnos lograron ingresar al auditorio.",["Solo I","I y IV","II y III","I, II y III","II, III y IV"],2,"«Han revisado» y «están calibrando» forman unidades verbales. «Desean resolver» y «lograron ingresar» conservan dos significados.","No todo verbo conjugado seguido de verboide forma perífrasis."),
+  Q("XII02","XII","Uso del infinitivo","¿Qué oración presenta uso adecuado del infinitivo resaltado?",["El arquitecto va a <strong>hacer</strong> el plano estructural.","La postulante va a <strong>hacer</strong> ingeniera civil.","El gerente va a <strong>ser</strong> los cálculos finales.","Mañana va a <strong>haber</strong> la película documental.","La secretaria va a <strong>ver</strong> una reunión obligatoria."],0,"«Hacer el plano» equivale a elaborarlo. Las otras oraciones confunden ser/hacer o ver/haber.","Comprueba el significado: será/habrá frente a hará/verá."),
+  Q("XII03","XII","Deber y deber de","¿Cuál expresa una conjetura mediante la perífrasis adecuada según el curso?",["Los alumnos deben entregar hoy la práctica.","El técnico debe reparar el equipo por obligación.","Quizá la postulante debe de tener diecisiete años.","El conductor debe de respetar el semáforo.","La secretaria debe de enviar el acta obligatoriamente."],2,"La presencia de «quizá» activa el valor de suposición: debe de tener. Las obligaciones se construyen con debe + infinitivo.","Deber + infinitivo = obligación; deber de + infinitivo = conjetura."),
+  Q("XII04","XII","Participio","Marque la alternativa con uso adecuado del participio en función adjetiva.",["La copia imprimida estaba borrosa.","Los representantes electos juraron sus cargos.","El bosque se ha extinto por el incendio.","El resultado predecido sorprendió al equipo.","El árbol permanece marchitado desde ayer."],1,"«Electos» es el participio irregular usado como adjetivo. El curso prefiere impresa, se ha extinguido, predicho y marchito.","En función adjetiva, emplea la forma irregular enseñada por el material."),
+  Q("XII05","XII","Gerundio","Seleccione el enunciado que presenta uso adecuado del gerundio.",["Firmó el contrato enviándolo después al cliente.","Encontraron una caja conteniendo documentos.","Los atletas avanzaban cantando por la avenida.","Se requieren técnicos dominando programación.","Obtuvo tres medallas, siendo una de natación."],2,"«Avanzaban cantando» expresa simultaneidad. Las demás construcciones indican posterioridad, modifican un sustantivo o expresan parte de un todo.","Gerundio válido: acción anterior o simultánea respecto del verbo conjugado."),
+  Q("XII06","XII","Dobles participios","Señale qué enunciados presentan uso adecuado del participio.<br>I. Hemos imprimido los planos del edificio.<br>II. El Gobierno ha provisto ayuda humanitaria.<br>III. El documento imprimido está sobre la mesa.",["Solo I","Solo II","I y II","II y III","I, II y III"],2,"Con haber se admiten «imprimido/impreso» y «proveído/provisto». Como adjetivo, el curso exige «documento impreso».","Freír, imprimir y proveer admiten ambas formas cuando funcionan como verbo."),
+  Q("XII07","XII","Perífrasis progresiva","¿Qué alternativa contiene una perífrasis verbal?",["Los egresados desean viajar en julio.","Los postulantes lograron ingresar al aula.","Los invitados salieron conversando del local.","Los ingenieros están preparando el prototipo.","Los alumnos intentaron resolver el problema."],3,"«Están preparando» es auxiliar + gerundio con una sola acción. En los otros casos cada forma conserva significado.","Estar + gerundio es una perífrasis progresiva."),
+
+  Q("XIII01","XIII","Uso de preposición","Marque la alternativa que evidencia uso adecuado de la preposición.",["Compraron una cocina a gas.","Lució un vestido a rayas.","Le aplicaron la vacuna contra la influenza.","Tradujeron el informe en inglés.","Discrepó con la propuesta del comité."],2,"Según el material: cocina de gas, vestido de rayas, traducir al inglés y discrepar de. «Contra la influenza» es adecuada.","Aplica el régimen y las combinaciones normativas del curso."),
+  Q("XIII02","XIII","Régimen preposicional","¿Qué oración presenta complemento de régimen preposicional adecuado?",["El asesor discrepó con la decisión.","La estudiante confía de sus capacidades.","El investigador soñó con una beca internacional.","El gerente disintió con su abogado.","Tradujeron el manual en portugués."],2,"«Soñar con» exige la preposición con. Las otras correcciones son discrepar de, confiar en, disentir de y traducir al.","Algunos verbos seleccionan una preposición fija."),
+  Q("XIII03","XIII","Queísmo y dequeísmo","Relacione cada oración con su clasificación.<br>I. Me alegro que hayas ingresado.<br>II. Pienso de que el proyecto funcionará.<br>III. Estoy seguro de que entregó el informe.<br>IV. Considero que la medida es útil.<br><br>a. Queísmo &nbsp; b. Dequeísmo &nbsp; c. Correcto",["Ia, IIb, IIIc, IVc","Ib, IIa, IIIc, IVc","Ia, IIc, IIIb, IVc","Ic, IIb, IIIa, IVc","Ia, IIb, IIIa, IVb"],0,"I omite «de»; II inserta «de»; III y IV son correctas.","Sustituye la proposición por «eso»: me alegro de eso; pienso eso."),
+  Q("XIII04","XIII","Locución preposicional","¿Qué oración presenta una locución preposicional formada adecuadamente?",["Decidieron bajo la base de los resultados.","Prepararon el jarabe en base a hierbas.","El postre fue elaborado a base de frutas.","En relación a tu propuesta, discrepo.","Respecto con el informe, habrá cambios."],2,"El material admite «a base de». Las otras correcciones: sobre la base de; en relación con/con relación a; respecto a/de.","No alteres la forma fija de una locución preposicional."),
+  Q("XIII05","XIII","Invariabilidad del adverbio","Señale la alternativa que presenta uso adecuado del adverbio resaltado.",["Las alumnas llegaron <strong>medias</strong> cansadas.","Los técnicos estaban <strong>bastantes</strong> preocupados.","Las conclusiones resultaron <strong>demasiado</strong> extensas.","Trabajó <strong>rápidamente y eficientemente</strong>.","La academia queda <strong>cerca a</strong> la UNI."],2,"«Demasiado» modifica a «extensas» y es invariable. Debe decirse medio cansadas, bastante preocupados, rápida y eficientemente, cerca de.","El adverbio no presenta género ni número."),
+  Q("XIII06","XIII","Adverbios locativos","Marque la oración con uso adecuado del adverbio.",["Esperaron afuera del laboratorio.","Guardó la caja atrás de la puerta.","Colocó los reactivos encima de la mesa.","Los alumnos permanecieron adentro del aula.","Vive cerca al campus universitario."],2,"«Encima de» admite complemento con de. El curso exige fuera de, detrás de, dentro de y cerca de.","Delante/detrás/debajo/encima/fuera/dentro sí admiten de."),
+  Q("XIII07","XIII","Conjunción y/e","Complete: «El equipo investigó ___ interpretó los datos; empleó bambú ___ hiedra en la maqueta. ¿___ Ismael?, ¿ya llegó?»",["y–e–e","e–e–y","e–y–y","y–y–e","e–y–e"],2,"Ante «interpretó» se usa e; «hiedra» inicia con diptongo y conserva y; en la pregunta equivalente a «¿dónde está Ismael?» se mantiene y.","y cambia a e ante sonido /i/, salvo las excepciones del curso."),
+  Q("XIII08","XIII","Conjunción o/u","Complete: «Elija 7 ___ 8 ejercicios; puede usar oro ___ ópalo y llevar una chaqueta ___ hoodie».",["o–o–u","u–u–o","u–o–o","o–u–u","u–u–u"],1,"Ante 8 y ópalo se usa u por el sonido /o/; ante hoodie se conserva o porque inicia con un sonido distinto.","o cambia a u ante sonido /o/."),
+
+  Q("XIV01","XIV","Reconocimiento del sujeto","¿En qué alternativa se ha subrayado adecuadamente el sujeto?",["<u>Varios vecinos</u> repararon la biblioteca.","Vendí mi computadora <u>a mi tía</u>.","El rector felicitó <u>a los becarios</u>.","<u>A Rosa</u> le obsequié una calculadora.","Presentó su informe <u>en el auditorio</u>."],0,"«Varios vecinos» concuerda con «repararon». Las demás frases son OI, OD, OI y CC.","El sujeto se reconoce por concordancia con el verbo."),
+  Q("XIV02","XIV","Sujeto frente a otros elementos","Indique en qué oración(es) se ha subrayado correctamente el sujeto.<br>I. <u>Aníbal</u>, entrega estos archivos.<br>II. A mi hermana le encanta <u>la música criolla</u>.<br>III. <u>Los documentos</u> revisó el auditor.<br>IV. Llegaron <u>los delegados regionales</u>.",["Solo I","I y III","II y IV","I, II y IV","II, III y IV"],2,"I es vocativo; II es sujeto; III es OD antepuesto; IV es sujeto pospuesto.","No identifiques el sujeto por estar al inicio de la oración."),
+  Q("XIV03","XIV","Estructura del sujeto","En «Los jóvenes de la academia que practican a diario obtuvieron medallas», la estructura del sujeto es",["MD–N–MD–MI","MD–N–MI–MI","N–MD–MI–MI","MD–MD–N–MI","MD–N–MI–MD"],1,"«Los» MD; «jóvenes» N; «de la academia» MI; «que practican a diario» MI.","Una proposición subordinada adjetiva dentro de la FN funciona como MI."),
+  Q("XIV04","XIV","Predicado nominal y verbal","Relacione cada oración con la clase de predicado.<br>I. El resultado es favorable.<br>II. La investigadora está en Cusco.<br>III. Su profesor permanece sereno.<br><br>a. Predicado nominal &nbsp; b. Predicado verbal",["Ia, IIa, IIIb","Ia, IIb, IIIa","Ib, IIa, IIIa","Ib, IIb, IIIa","Ia, IIb, IIIb"],1,"I y III presentan atributo; II expresa ubicación y el verbo conserva valor predicativo.","Ser/estar/permanecer son copulativos solo cuando llevan atributo."),
+  Q("XIV05","XIV","Atributo","¿En qué oración el segmento resaltado funciona como atributo?",["El informe parece <strong>completo</strong>.","El informe llegó <strong>completo</strong> al despacho.","El informe está <strong>en la mesa</strong>.","El informe fue <strong>revisado</strong> por el asesor.","El informe contiene <strong>datos precisos</strong>."],0,"«Parece completo» contiene verbo copulativo y atributo. En B es predicativo; C es lugar; D forma pasiva; E contiene OD.","El atributo caracteriza al sujeto a través de un verbo copulativo."),
+  Q("XIV06","XIV","Oración impersonal","Marque la alternativa que presenta oración impersonal.",["Los turistas llegaron de madrugada.","Llovió intensamente durante la noche.","Los delegados debatieron la propuesta.","Nosotros volveremos el lunes.","Ocurrieron varios incidentes en la vía."],1,"«Llovió» referido al fenómeno meteorológico carece de sujeto.","Las oraciones meteorológicas prototípicas son impersonales."),
+  Q("XIV07","XIV","Clase de sujeto","En «María y José presentaron el proyecto final», el sujeto es",["tácito y simple","expreso y simple","tácito y compuesto","expreso y compuesto","impersonal"],3,"Está escrito y posee dos núcleos: María y José.","Expreso/tácito depende de presencia; simple/compuesto, de núcleos."),
+  Q("XIV08","XIV","Oración simple","¿Qué alternativa presenta una oración simple?",["El alumno estudia y trabaja por las noches.","La postulante quiere estudiar Ingeniería Civil.","Llegó al aula y saludó al profesor.","Revisó el informe; detectó dos errores.","Aunque estudió bastante, no aprobó."],1,"Solo «quiere» está conjugado; «estudiar» es infinitivo. Las demás contienen dos verbos conjugados.","Cuenta verbos conjugados, no todas las formas verbales."),
+
+  Q("XV01","XV","OD y OI","En «La secretaria envió los informes firmados al director general», los segmentos <strong>los informes firmados</strong> y <strong>al director general</strong> son, respectivamente,",["OI y OD","OD y OI","OD y CC","atributo y OI","sujeto y OD"],1,"«Los informes» se sustituye por los; «al director» se sustituye por le.","OD→lo/la/los/las; OI→le/les."),
+  Q("XV02","XV","Complementos circunstanciales","Relacione los segmentos resaltados.<br>I. Caminaron <strong>lentamente</strong>.<br>II. <strong>En octubre</strong>, celebrarán la ceremonia.<br>III. Hablaron <strong>sobre la tesis</strong>.<br>IV. Viajó <strong>con sus padres</strong>.<br><br>a. Tiempo &nbsp; b. Compañía &nbsp; c. Modo &nbsp; d. Tema",["Ic, IIa, IIId, IVb","Id, IIa, IIIb, IVc","Ic, IId, IIIa, IVb","Ib, IIc, IIId, IVa","Ia, IIb, IIIc, IVd"],0,"Lentamente=modo; en octubre=tiempo; sobre la tesis=tema; con sus padres=compañía.","Formula la pregunta específica: cómo, cuándo, sobre qué, con quién."),
+  Q("XV03","XV","Complemento predicativo","Señale la oración que presenta complemento predicativo.",["Los atletas llegaron exhaustos a la meta.","Los atletas parecen exhaustos.","Los atletas fueron premiados por el jurado.","Los atletas corrieron rápidamente.","Los atletas compraron bebidas frías."],0,"«Exhaustos» caracteriza al sujeto mediante el verbo predicativo «llegaron».","Predicativo: cualidad vinculada simultáneamente al verbo predicativo y al sujeto u OD."),
+  Q("XV04","XV","Complemento agente","¿En qué oración el segmento resaltado funciona como complemento agente?",["El director habló <strong>por teléfono</strong>.","El informe fue aprobado <strong>por el jurado</strong>.","Caminó <strong>por la avenida</strong>.","Lo felicitó <strong>por su logro</strong>.","Trabajó <strong>por la mañana</strong>."],1,"En una pasiva perifrástica, «por el jurado» designa a quien realiza la acción.","Complemento agente: por + ejecutor en voz pasiva."),
+  Q("XV05","XV","Concordancia con colectivo","Marque la oración que presenta concordancia verbal adecuada.",["La manada de lobos atravesaron el bosque.","El coro de alumnos entonó el himno.","El personal administrativo solicitaron mejoras.","La jauría de perros corrieron hacia el río.","El alumnado participaron en la ceremonia."],1,"El núcleo colectivo singular «coro» exige verbo singular: entonó.","Sustantivo colectivo singular→verbo singular."),
+  Q("XV06","XV","Mismo referente","Complete adecuadamente: «La ingeniera y profesora del curso _____ los resultados».",["expusieron","expuso","expusieron ambas","han expuesto ellas","expondrán ellas"],1,"Los dos sustantivos aluden a la misma persona; el verbo va en singular.","Dos núcleos nominales con un mismo referente→concordancia singular."),
+  Q("XV07","XV","Doble concordancia","¿Qué sujeto permite, según el material, verbo singular o plural?",["La jauría de perros","La mayoría de los estudiantes","El personal de la empresa","La profesora y tutora","La mitad del público"],1,"Un cuantificador singular con MI plural admite doble concordancia: la mayoría aprobó/aprobaron. «La mitad del público» lleva MI singular y solo admite singular.","Cuantificador singular + MI plural puede concordar en singular o plural."),
+  Q("XV08","XV","Haber auxiliar e impersonal","Marque la alternativa con uso adecuado de <em>haber</em>.",["Hubieron muchas quejas en la oficina.","Los técnicos habían viajado antes del cierre.","Habrán nuevas vacantes en agosto.","Habían tres informes pendientes.","Hubieron una protesta frente al local."],1,"«Habían viajado» es auxiliar y concuerda con el sujeto plural. Los demás son usos existenciales que deben permanecer en singular.","Distingue haber auxiliar de haber existencial impersonal."),
+
+  Q("XVI01","XVI","Uso de la coma","Marque la alternativa que evidencia uso inadecuado de la coma.",["Marta, mi asesora, revisó el informe.","El ingeniero, entregó los planos al director.","Pedro, revisa nuevamente los cálculos.","Después de la ceremonia, los invitados se retiraron.","Compró libros, cuadernos y archivadores."],1,"La coma no puede separar el sujeto «El ingeniero» del verbo «entregó».","Prohibición central: no separar sujeto y predicado con coma."),
+  Q("XVI02","XVI","Clases de coma","Relacione cada oración con la clase de coma.<br>I. Jóvenes, entreguen sus informes.<br>II. Lima, la capital del Perú, tiene numerosos museos.<br>III. Ana estudia Física; Luis, Química.<br>IV. Quiso asistir, pero llegó tarde.<br><br>a. Explicativa &nbsp; b. Elíptica &nbsp; c. Vocativa &nbsp; d. Conjuntiva",["Ic, IIa, IIIb, IVd","Ia, IIc, IIb, IVd","Ic, IId, IIIa, IVb","Id, IIa, IIIc, IVb","Ib, IIa, IIc, IVd"],0,"Jóvenes=vocativo; la capital del Perú=inciso explicativo; en III se omite estudia; en IV acompaña a pero.","Identifica la función, no solo la pausa oral."),
+  Q("XVI03","XVI","Dos puntos","¿En qué alternativa se emplean adecuadamente los dos puntos?",["Los cursos evaluados son: Lenguaje y Literatura.","El informe consta de: introducción, método y resultados.","El coordinador anunció que: la reunión será obligatoria.","El coordinador afirmó: «La reunión será obligatoria».","Viajó a: Cusco, Puno y Arequipa."],3,"Los dos puntos introducen correctamente una cita después de un verbo de comunicación. No deben separar verbo-complemento, preposición-término ni «que»-proposición.","Dos puntos para cita textual; no después de preposición o que."),
+  Q("XVI04","XVI","Punto y coma","Elija la oración que presenta uso adecuado del punto y coma.",["Entregó el informe; porque vencía el plazo.","El equipo terminó el prototipo; la gerencia autorizó las pruebas.","Se preparó durante meses pero; no obtuvo la vacante.","El director; revisó los anexos del proyecto.","Compró lápices; cuadernos y reglas."],1,"El punto y coma enlaza dos proposiciones yuxtapuestas estrechamente relacionadas.","No se coloca punto y coma entre verbo y complemento ni antes de una causal breve."),
+  Q("XVI05","XVI","Secuencia de puntuación","Determine qué enunciados presentan puntuación adecuada.<br>I. Neruda, Vallejo y Bécquer integran la lista.<br>II. El informe fue extenso; sin embargo, resultó claro.<br>III. El director sostuvo que: habrá nuevas medidas.",["Solo I","Solo II","I y II","II y III","I, II y III"],2,"I usa coma enumerativa; II usa punto y coma ante una coordinación extensa; III separa incorrectamente «que» de su proposición.","Los dos puntos nunca se colocan inmediatamente después de la conjunción que."),
+  Q("XVI06","XVI","Raya, guion, paréntesis y comillas","Relacione el ejemplo con el signo que cumple la función principal.<br>I. pro-ONU<br>II. —coordinadora del curso—<br>III. (Lima, 1980)<br>IV. «software»<br><br>a. Comillas &nbsp; b. Paréntesis &nbsp; c. Guion &nbsp; d. Raya",["Ic, IId, IIIb, IVa","Id, IIc, IIIa, IVb","Ic, IIb, IIId, IVa","Ia, IId, IIIb, IVc","Ib, IIa, IIIc, IVd"],0,"Prefijo + sigla lleva guion; inciso puede ir entre rayas; dato biográfico entre paréntesis; extranjerismo no adaptado entre comillas o cursiva.","No confundas el guion corto con la raya de inciso."),
+  Q("XVI07","XVI","Puntos suspensivos","Marque la alternativa con uso adecuado de los puntos suspensivos.",["Compró libros, reglas, etc…","A buen entendedor…","La lista incluye lápices… y cuadernos completos.","El informe…; fue aprobado.","Trajo pan, leche,… y queso."],1,"Los puntos suspensivos pueden omitir la continuación deducible de un refrán. No se combinan con «etc.» ni con coma o punto y coma de ese modo.","Puntos suspensivos y etcétera tienen valor equivalente: no se acumulan."),
+  Q("XVI08","XVI","Coma conjuntiva","¿Qué oración presenta puntuación adecuada?",["Viajó con su familia, pero, no disfrutó la estadía.","No presentó el informe sin embargo, explicó el retraso.","Estudió bastante, por ello, resolvió el examen.","El curso fue difícil dado que, exigía mucha práctica.","Quiso participar mas, no entregó los documentos."],2,"La locución conjuntiva «por ello» va entre comas en un enunciado breve. Una conjunción simple recibe solo coma anterior; las terminadas en que no llevan coma interna.","Conjunción de varias palabras: entre comas; de una palabra: coma antes."),
+
+  Q("XVII01","XVII","Vicios del lenguaje","Relacione cada enunciado con el vicio predominante.<br>I. Subió arriba para buscar el archivo.<br>II. Escribió «cónyugue» en la ficha.<br>III. El gerente dijo una cosa importante.<br>IV. Saludé a mi asesora cuando ingresaba al aula.<br><br>a. Ambigüedad &nbsp; b. Barbarismo &nbsp; c. Pleonasmo &nbsp; d. Imprecisión léxica",["Ic, IIb, IIId, IVa","Ia, IIb, IIIc, IVd","Ic, IId, IIIb, IVa","Id, IIa, IIIc, IVb","Ib, IIc, IIId, IVa"],0,"«Subió arriba» repite; «cónyugue» está mal escrito; «cosa» es vaga; en IV no se sabe quién ingresaba.","Identifica el mecanismo del error, no solo si la frase suena extraña."),
+  Q("XVII02","XVII","Solecismo pronominal","Elija la alternativa que presenta solecismo por uso inadecuado del pronombre.",["Les entregaron los diplomas a los ganadores.","La felicité por su exposición.","Los disgusta el ruido a los vecinos.","Lo revisaron antes de enviarlo.","Le enviaron una carta a la directora."],2,"Debe decirse «Les disgusta el ruido a los vecinos»: «a los vecinos» es OI, por lo que corresponde les, no los.","Loísmo: uso de lo/los en lugar de le/les como OI."),
+  Q("XVII03","XVII","Ausencia de vicios","¿Qué alternativa no presenta vicio del lenguaje según el criterio del curso?",["Suele viajar a menudo por trabajo.","Mi vecino tiene alzhéimer.","El director pronunció un discurso breve.","El atleta subió arriba del podio.","La estudiante dijo una poesía."],2,"«Pronunció un discurso» es preciso y no repite información. Las otras presentan pleonasmo o imprecisión léxica.","Sustituye palabras baúl por verbos precisos: padecer, declamar, pronunciar."),
+  Q("XVII04","XVII","Ambigüedad","Marque la oración que presenta ambigüedad.",["Saludé a mi jefe cuando subía al autobús.","Cuando yo subía al autobús, saludé a mi jefe.","Saludé a mi jefe mientras él subía al autobús.","El jefe subió al autobús después del saludo.","Yo subí al autobús y luego saludé a mi jefe."],0,"El sujeto de «subía» puede ser yo o mi jefe; la oración admite dos interpretaciones.","Explicita el referente del verbo subordinado para eliminar anfibología."),
+  Q("XVII05","XVII","Barbarismo","¿Qué palabra está escrita incorrectamente?",["intemperie","cónyuge","garaje","carapulcra","engrapador"],3,"La forma normativa consignada en el material es «carapulca».","Barbarismo: escritura o pronunciación inadecuada."),
+  Q("XVII06","XVII","Coordinación conjuntiva","Relacione cada oración con su clase.<br>I. Estudió bastante, pero no aprobó.<br>II. Ni canta ni baila en público.<br>III. Bien trabaja de noche, bien estudia de día.<br><br>a. Copulativa &nbsp; b. Adversativa &nbsp; c. Distributiva",["Ib, IIa, IIIc","Ia, IIb, IIIc","Ic, IIa, IIIb","Ib, IIc, IIIa","Ia, IIc, IIIb"],0,"«Pero» opone; «ni…ni» suma negativamente; «bien…bien» alterna.","Clasifica por el valor del nexo coordinante."),
+  Q("XVII07","XVII","Yuxtaposición","¿Qué enunciado(s) presenta(n) oración compuesta coordinada yuxtapuesta?<br>I. Revisó el informe: detectó dos errores.<br>II. Estudió y aprobó el examen.<br>III. El profesor leyó el artículo; Ana, la reseña.<br>IV. Aunque estudió, no obtuvo la vacante.",["Solo I","I y II","I y III","II y IV","I, III y IV"],2,"I y III enlazan proposiciones mediante dos puntos y punto y coma. II es conjuntiva; IV es subordinada.","Yuxtaposición: proposiciones de igual jerarquía unidas por signos."),
+  Q("XVII08","XVII","Oración compuesta","¿Qué alternativa presenta una oración compuesta coordinada copulativa?",["Compró pan y leche para el desayuno.","Desea estudiar y trabajar durante el verano.","Llegó al auditorio y saludó al jurado.","La casa grande y blanca fue vendida.","El alumno y la alumna presentaron el informe."],2,"«Llegó» y «saludó» son dos verbos conjugados unidos por y. Las demás tienen un solo verbo conjugado.","Para que haya oración compuesta, deben existir al menos dos verbos conjugados."),
+];
+
+const DEFAULT_STATE = {
+  version:1,
+  modules:{},
+  topicStats:{},
+  examAttempts:[],
+  recentQuestionIds:[],
+  errorLog:[],
+  pendingRecovery:null
+};
+
+function initialState(){
+  const s=JSON.parse(JSON.stringify(DEFAULT_STATE));
+  TOPICS.forEach(t=>{
+    s.modules[t]={attempts:0,best:0,box:0,due:null,mastered:false,lastScore:null};
+    s.topicStats[t]={correct:0,total:0};
+  });
+  return s;
+}
+
+function loadState(){
+  try{
+    const raw=localStorage.getItem("pc6LenguajeState");
+    if(!raw) return initialState();
+    const parsed=JSON.parse(raw);
+    const base=initialState();
+    return {
+      ...base,...parsed,
+      modules:{...base.modules,...(parsed.modules||{})},
+      topicStats:{...base.topicStats,...(parsed.topicStats||{})}
+    };
+  }catch(e){return initialState();}
+}
+let state=loadState();
+function saveState(){localStorage.setItem("pc6LenguajeState",JSON.stringify(state));}
+
+function escapeHtml(s){return String(s).replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#039;",'"':"&quot;"}[c]));}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function sample(arr,n){return shuffle(arr).slice(0,n);}
+function formatDate(iso){if(!iso)return "Sin programar";return new Date(iso).toLocaleDateString("es-PE",{day:"2-digit",month:"short",year:"numeric"});}
+function todayStart(){const d=new Date();d.setHours(0,0,0,0);return d;}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2200);}
+
+function showView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.getElementById(`view-${name}`).classList.add("active");
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+  if(name==="home") renderHome();
+  if(name==="modules") renderModules();
+  if(name==="exam") renderExamStart();
+  if(name==="progress") renderProgress();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+
+function totalModuleMastery(){return TOPICS.filter(t=>state.modules[t]?.mastered).length;}
+function bestExam(){return state.examAttempts.length?Math.max(...state.examAttempts.map(a=>a.score)):0;}
+function perfectStreak(){let n=0;for(let i=state.examAttempts.length-1;i>=0;i--){if(state.examAttempts[i].score===7)n++;else break;}return n;}
+
+function renderHome(){
+  const attempts=state.examAttempts.length;
+  const mastery=totalModuleMastery();
+  document.getElementById("home-stats").innerHTML=`
+    <article class="card stat-card"><div class="stat-icon">✓</div><div><div class="stat-value">${mastery}/8</div><div class="stat-label">módulos dominados</div></div></article>
+    <article class="card stat-card"><div class="stat-icon">7</div><div><div class="stat-value">${bestExam()}/7</div><div class="stat-label">mejor simulacro</div></div></article>
+    <article class="card stat-card"><div class="stat-icon">↻</div><div><div class="stat-value">${attempts}</div><div class="stat-label">simulacros realizados</div></div></article>`;
+  const due=TOPICS.filter(t=>{const d=state.modules[t]?.due;return !d||new Date(d)<=new Date();});
+  document.getElementById("due-list").innerHTML=due.length
+    ? due.map(t=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)"><span><strong>Tema ${t}</strong> · ${MODULES[t].title}</span><button class="btn btn-secondary btn-small" onclick="openModule('${t}')">Revisar</button></div>`).join("")
+    : `<p>Todos los módulos tienen una revisión futura programada. Puedes practicar el tema con menor precisión desde Progreso.</p>`;
+}
+
+function renderModules(){
+  document.getElementById("module-list-view").style.display="block";
+  document.getElementById("module-detail").classList.remove("active");
+  document.getElementById("module-grid").innerHTML=TOPICS.map(t=>{
+    const m=MODULES[t],s=state.modules[t];
+    const priority=CORE_TOPICS.includes(t)?"high":"rotate";
+    const due=s.due&&new Date(s.due)>new Date()?`Próxima: ${formatDate(s.due)}`:"Revisión disponible";
+    return `<article class="card module-card ${s.mastered?"mastered":""}">
+      <div class="module-top"><div><div class="topic-code">TEMA ${t}</div><h3>${m.title}</h3></div><span class="pill ${priority}">${m.priority}</span></div>
+      <p class="muted small">${m.rules.slice(0,2).join(" ")}</p>
+      <div class="module-meta"><span class="pill ${s.mastered?"ok":""}">${s.mastered?"Dominado":"En progreso"}</span><span class="pill ${s.due&&new Date(s.due)>new Date()?"":"due"}">${due}</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${s.best*20}%"></div></div>
+      <div class="module-actions"><span class="module-score">Mejor práctica: ${s.best}/5</span><button class="btn btn-primary btn-small" onclick="openModule('${t}')">Abrir módulo</button></div>
+    </article>`;
+  }).join("");
+}
+
+let modulePractice=null;
+function openModule(topic){
+  showView("modules");
+  document.getElementById("module-list-view").style.display="none";
+  const m=MODULES[topic],s=state.modules[topic];
+  const el=document.getElementById("module-detail");
+  el.classList.add("active");
+  el.innerHTML=`
+    <div class="back-row"><button class="btn btn-ghost btn-small" onclick="renderModules()">← Volver a módulos</button><span class="pill ${s.mastered?"ok":"due"}">${s.mastered?"Módulo dominado":"Práctica pendiente"}</span></div>
+    <div class="module-banner"><div class="eyebrow muted">Tema ${topic}</div><h2>${m.title}</h2><p class="muted">Método: recuperación → regla → ejemplo → práctica de cinco ítems → programación de repaso.</p></div>
+    <div class="learning-layout">
+      <div class="card">
+        <h3>1. Recuperación activa</h3>
+        <div class="recall-box"><strong>Intenta responder antes de revelar.</strong><p style="margin-top:8px">${m.recall}</p><button class="btn btn-secondary btn-small" onclick="toggleRecall(this)">Mostrar respuesta</button><div class="recall-answer">${m.recallAnswer}</div></div>
+        <h3 style="margin-top:20px">2. Mapa de decisión</h3><ul class="rule-list">${m.rules.map(r=>`<li>${r}</li>`).join("")}</ul>
+      </div>
+      <div>
+        <div class="card"><h3>3. Trampas frecuentes</h3><div class="trap-list">${m.traps.map(t=>`<div class="trap">${t}</div>`).join("")}</div></div>
+        <div class="worked" style="margin-top:16px"><h3>4. Ejemplo trabajado</h3><p>${m.worked}</p></div>
+      </div>
+    </div>
+    <div id="module-practice-${topic}" class="practice-wrap card"><div class="section-head"><div><h3>5. Práctica de dominio</h3><p>Cinco preguntas con retroalimentación inmediata. Meta: 4/5 para consolidar; 5/5 para espaciar más.</p></div><button class="btn btn-primary" onclick="startModulePractice('${topic}')">Iniciar práctica</button></div></div>`;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function toggleRecall(btn){const a=btn.nextElementSibling;a.classList.toggle("show");btn.textContent=a.classList.contains("show")?"Ocultar respuesta":"Mostrar respuesta";}
+
+function prepareQuestion(q){
+  const indexed=q.options.map((text,i)=>({text,correct:i===q.answer}));
+  const shuffled=shuffle(indexed);
+  return {...q,options:shuffled.map(x=>x.text),answer:shuffled.findIndex(x=>x.correct)};
+}
+function questionsForTopic(topic){return QUESTION_BANK.filter(q=>q.topic===topic);}
+
+function startModulePractice(topic){
+  modulePractice={topic,questions:sample(questionsForTopic(topic),5).map(prepareQuestion),index:0,correct:0,records:[]};
+  renderModulePracticeQuestion();
+}
+function renderModulePracticeQuestion(){
+  const p=modulePractice,q=p.questions[p.index],host=document.getElementById(`module-practice-${p.topic}`);
+  host.innerHTML=`<div class="q-head"><div><div class="q-number">Práctica ${p.index+1} de 5</div><div class="q-topic">Tema ${q.topic} · ${q.sub}</div></div><span class="pill">${p.correct} correctas</span></div>
+    <div class="stem">${q.stem}</div>
+    <div class="options">${q.options.map((o,i)=>`<label class="option" id="practice-opt-${i}"><input type="radio" name="practice-answer" value="${i}"><span><strong>${LETTERS[i]})</strong> ${o}</span></label>`).join("")}</div>
+    <div class="confidence"><label for="confidence-level"><strong>Confianza antes de corregir:</strong></label><select id="confidence-level"><option value="1">Baja</option><option value="2" selected>Media</option><option value="3">Alta</option></select></div>
+    <div id="practice-feedback" class="feedback"></div>
+    <div class="practice-actions"><button id="practice-submit" class="btn btn-primary" onclick="submitPracticeAnswer()">Corregir</button></div>`;
+}
+function submitPracticeAnswer(){
+  const selected=document.querySelector('input[name="practice-answer"]:checked');
+  if(!selected){toast("Selecciona una alternativa.");return;}
+  const p=modulePractice,q=p.questions[p.index],ans=Number(selected.value),confidence=Number(document.getElementById("confidence-level").value);
+  const correct=ans===q.answer;
+  if(correct)p.correct++;
+  p.records.push({q,ans,correct,confidence});
+  document.querySelectorAll('input[name="practice-answer"]').forEach(i=>i.disabled=true);
+  document.getElementById(`practice-opt-${q.answer}`).classList.add("correct");
+  if(!correct)document.getElementById(`practice-opt-${ans}`).classList.add("incorrect");
+  const fb=document.getElementById("practice-feedback");
+  fb.className=`feedback show ${correct?"good":"bad"}`;
+  fb.innerHTML=`<h4>${correct?"Respuesta correcta":"Respuesta incorrecta"}${!correct&&confidence===3?" · error de alta confianza":""}</h4><p>${q.explanation}</p><p class="small"><strong>Regla:</strong> ${q.rule}</p>`;
+  document.getElementById("practice-submit").outerHTML=`<button class="btn ${p.index===4?"btn-success":"btn-primary"}" onclick="nextPracticeQuestion()">${p.index===4?"Ver resultado":"Siguiente"}</button>`;
+}
+function nextPracticeQuestion(){
+  const p=modulePractice;
+  if(p.index<4){p.index++;renderModulePracticeQuestion();return;}
+  finishModulePractice();
+}
+function finishModulePractice(){
+  const p=modulePractice,score=p.correct,ms=state.modules[p.topic];
+  ms.attempts++;ms.lastScore=score;ms.best=Math.max(ms.best,score);ms.mastered=ms.best>=4;
+  if(score===5)ms.box=Math.min(4,(ms.box||0)+1);
+  else if(score===4)ms.box=Math.max(1,ms.box||0);
+  else ms.box=0;
+  const intervals=score===5?[1,3,7,14,30]:score===4?[1,2,4,7,14]:[0,1,1,2,3];
+  const days=intervals[ms.box]??1;
+  const due=new Date();due.setDate(due.getDate()+days);ms.due=due.toISOString();
+  p.records.forEach(r=>{
+    state.topicStats[p.topic].total++;
+    if(r.correct)state.topicStats[p.topic].correct++;
+    if(!r.correct){state.errorLog.unshift({date:new Date().toISOString(),source:"Módulo",topic:p.topic,id:r.q.id,stem:r.q.stem,user:r.q.options[r.ans],correct:r.q.options[r.q.answer],rule:r.q.rule,highConfidence:r.confidence===3});}
+  });
+  state.errorLog=state.errorLog.slice(0,80);saveState();
+  const host=document.getElementById(`module-practice-${p.topic}`);
+  host.innerHTML=`<div style="text-align:center;padding:12px"><div class="result-score" style="font-size:2.8rem">${score}/5</div><h3>${score===5?"Dominio sólido":score===4?"Objetivo alcanzado":"Requiere refuerzo"}</h3><p class="muted">Próxima revisión programada: ${formatDate(ms.due)}.</p><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-secondary" onclick="startModulePractice('${p.topic}')">Repetir práctica</button><button class="btn btn-primary" onclick="showView('exam')">Ir al simulacro</button></div></div>`;
+  toast("Progreso del módulo guardado.");
+}
+
+let currentExam=null,examTimer=null,secondsLeft=720;
+function renderExamStart(){
+  clearInterval(examTimer);
+  document.getElementById("exam-start-panel").classList.add("active");
+  document.getElementById("exam-live-panel").classList.remove("active");
+  document.getElementById("exam-result-panel").classList.remove("active");
+  const notice=document.getElementById("pending-notice");
+  if(state.pendingRecovery){notice.style.display="block";notice.innerHTML=`<strong>Simulacro de recuperación preparado.</strong> Contiene refuerzo de: ${state.pendingRecovery.weakTopics.map(t=>`Tema ${t}`).join(", ")}. Al comenzar se utilizará este intento.`;}
+  else notice.style.display="none";
+}
+
+function pickQuestion(topic,exclude){
+  let pool=questionsForTopic(topic).filter(q=>!exclude.has(q.id));
+  if(!pool.length)pool=questionsForTopic(topic);
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function generateExam(weakTopics=[]){
+  const exclude=new Set(state.recentQuestionIds.slice(-28));
+  const chosen=[];
+  const weakUnique=[...new Set(weakTopics)];
+  weakUnique.forEach(t=>{
+    if(chosen.length<7){const q=pickQuestion(t,new Set([...exclude,...chosen.map(x=>x.id)]));chosen.push(q);}
+  });
+  const topicWeights={X:1.0,XI:1.0,XII:2.2,XIII:2.4,XIV:2.2,XV:1.2,XVI:2.2,XVII:1.0};
+  const represented=new Set(chosen.map(q=>q.topic));
+  // Núcleo recurrente: procura incluir cada tema central al menos una vez.
+  shuffle(CORE_TOPICS).forEach(t=>{
+    if(chosen.length<7&&!represented.has(t)){
+      const q=pickQuestion(t,new Set([...exclude,...chosen.map(x=>x.id)]));chosen.push(q);represented.add(t);
+    }
+  });
+  while(chosen.length<7){
+    const candidates=[];
+    TOPICS.forEach(t=>{
+      const count=chosen.filter(q=>q.topic===t).length;
+      if(count<2){for(let i=0;i<Math.round(topicWeights[t]*10);i++)candidates.push(t);}
+    });
+    const t=candidates[Math.floor(Math.random()*candidates.length)];
+    const q=pickQuestion(t,new Set([...exclude,...chosen.map(x=>x.id)]));
+    if(!chosen.some(x=>x.id===q.id))chosen.push(q);
+  }
+  return shuffle(chosen).map(prepareQuestion);
+}
+
+function startExam(){
+  const timerEnabled=document.getElementById("timer-toggle")?.checked??true;
+  let questions,weakTopics=[];
+  if(state.pendingRecovery){questions=state.pendingRecovery.questions;weakTopics=state.pendingRecovery.weakTopics;state.pendingRecovery=null;saveState();}
+  else questions=generateExam();
+  currentExam={questions,answers:Array(7).fill(null),timerEnabled,weakTopics,startedAt:new Date().toISOString()};
+  document.getElementById("exam-start-panel").classList.remove("active");
+  document.getElementById("exam-result-panel").classList.remove("active");
+  const panel=document.getElementById("exam-live-panel");panel.classList.add("active");
+  secondsLeft=720;
+  panel.innerHTML=`<div class="exam-sticky"><div><strong>Simulacro PC6</strong><div class="small muted"><span id="answered-count">0</span>/7 respondidas</div></div><div id="exam-timer" class="timer">${timerEnabled?"12:00":"Sin reloj"}</div></div>
+    <div class="exam-questions">${questions.map((q,qi)=>renderExamQuestion(q,qi)).join("")}</div>
+    <div class="exam-submit"><button class="btn btn-success" onclick="submitExam(false)">Entregar simulacro</button></div>`;
+  document.querySelectorAll('input[data-exam-q]').forEach(input=>input.addEventListener("change",e=>{
+    const qi=Number(e.target.dataset.examQ);currentExam.answers[qi]=Number(e.target.value);updateAnsweredCount();
+    document.getElementById(`exam-q-${qi}`).classList.remove("unanswered");
+  }));
+  if(timerEnabled){
+    clearInterval(examTimer);
+    examTimer=setInterval(()=>{secondsLeft--;updateTimer();if(secondsLeft<=0){clearInterval(examTimer);submitExam(true);}},1000);
+  }
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderExamQuestion(q,qi){return `<article class="question-card" id="exam-q-${qi}"><div class="q-head"><div><div class="q-number">Pregunta ${qi+1}</div><div class="q-topic">Lenguaje · ${q.sub}</div></div></div><div class="stem">${q.stem}</div><div class="options">${q.options.map((o,i)=>`<label class="option"><input type="radio" name="exam-q-${qi}" data-exam-q="${qi}" value="${i}"><span><strong>${LETTERS[i]})</strong> ${o}</span></label>`).join("")}</div></article>`;}
+function updateAnsweredCount(){document.getElementById("answered-count").textContent=currentExam.answers.filter(a=>a!==null).length;}
+function updateTimer(){const el=document.getElementById("exam-timer");if(!el)return;const m=Math.floor(secondsLeft/60),s=secondsLeft%60;el.textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;if(secondsLeft<=120)el.style.color="var(--bad)";}
+
+function submitExam(forced){
+  if(!currentExam)return;
+  const missing=currentExam.answers.map((a,i)=>a===null?i:null).filter(i=>i!==null);
+  if(missing.length&&!forced){
+    missing.forEach(i=>document.getElementById(`exam-q-${i}`).classList.add("unanswered"));
+    document.getElementById(`exam-q-${missing[0]}`).scrollIntoView({behavior:"smooth",block:"center"});
+    toast(`Faltan ${missing.length} pregunta(s).`);return;
+  }
+  clearInterval(examTimer);
+  const records=currentExam.questions.map((q,i)=>({q,ans:currentExam.answers[i],correct:currentExam.answers[i]===q.answer}));
+  const score=records.filter(r=>r.correct).length;
+  const weakTopics=[...new Set(records.filter(r=>!r.correct).map(r=>r.q.topic))];
+  records.forEach(r=>{
+    state.topicStats[r.q.topic].total++;
+    if(r.correct)state.topicStats[r.q.topic].correct++;
+    else state.errorLog.unshift({date:new Date().toISOString(),source:"Simulacro",topic:r.q.topic,id:r.q.id,stem:r.q.stem,user:r.ans===null?"Sin respuesta":r.q.options[r.ans],correct:r.q.options[r.q.answer],rule:r.q.rule,highConfidence:false});
+  });
+  state.errorLog=state.errorLog.slice(0,80);
+  state.examAttempts.push({date:new Date().toISOString(),score,weakTopics,duration:currentExam.timerEnabled?720-secondsLeft:null});
+  state.recentQuestionIds.push(...currentExam.questions.map(q=>q.id));state.recentQuestionIds=state.recentQuestionIds.slice(-56);
+  if(score<7){state.pendingRecovery={weakTopics,questions:generateExam(weakTopics)};}else state.pendingRecovery=null;
+  saveState();
+  renderExamResult(score,records,forced,weakTopics);
+}
+
+function renderExamResult(score,records,forced,weakTopics){
+  document.getElementById("exam-live-panel").classList.remove("active");
+  const panel=document.getElementById("exam-result-panel");panel.classList.add("active");
+  const perfect=score===7;
+  panel.innerHTML=`<div class="result-hero ${perfect?"result-perfect":""}"><div class="eyebrow muted">Resultado</div><div class="result-score">${score}/7</div><h2>${perfect?"Dominio perfecto":"Aún no es perfecto"}</h2><p class="muted">${perfect?"Completaste el objetivo. Conviene repetir otro día para comprobar retención, no solo desempeño inmediato.":`Fallaste ${7-score} pregunta(s). Ya se generó un nuevo simulacro con refuerzo de ${weakTopics.map(t=>`Tema ${t}`).join(", ")}.`}${forced?" El tiempo terminó y el examen se entregó automáticamente.":""}</p></div>
+    <div class="review-list">${records.map((r,i)=>`<article class="review-item ${r.correct?"right":"wrong"}"><div class="q-head"><div><div class="q-number">Pregunta ${i+1} · Tema ${r.q.topic}</div><h3>${r.correct?"Correcta":"Por revisar"}</h3></div><span class="pill ${r.correct?"ok":"due"}">${r.correct?"+1":"0"}</span></div><div class="stem small">${r.q.stem}</div>${r.ans===null?`<div class="answer-line user-wrong"><strong>Tu respuesta:</strong> sin respuesta</div>`:`<div class="answer-line ${r.correct?"correct-answer":"user-wrong"}"><strong>Tu respuesta:</strong> ${LETTERS[r.ans]}) ${r.q.options[r.ans]}</div>`}${!r.correct?`<div class="answer-line correct-answer"><strong>Respuesta correcta:</strong> ${LETTERS[r.q.answer]}) ${r.q.options[r.q.answer]}</div>`:""}<p style="margin-top:10px">${r.q.explanation}</p><p class="small muted"><strong>Regla operativa:</strong> ${r.q.rule}</p></article>`).join("")}</div>
+    ${perfect?`<div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px"><button class="btn btn-secondary" onclick="renderExamStart()">Nuevo simulacro voluntario</button><button class="btn btn-primary" onclick="showView('progress')">Ver progreso</button></div>`:`<div class="next-exam"><h3>Nuevo simulacro preparado</h3><p>La siguiente versión evita estas preguntas cuando el banco lo permite y aumenta el peso de los temas fallados.</p><button class="btn btn-primary" onclick="startExam()">Empezar simulacro de recuperación</button></div>`}`;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderProgress(){
+  const attempts=state.examAttempts.length,mastery=totalModuleMastery();
+  document.getElementById("progress-stats").innerHTML=`
+    <article class="card stat-card"><div class="stat-icon">◎</div><div><div class="stat-value">${mastery}/8</div><div class="stat-label">módulos con ≥4/5</div></div></article>
+    <article class="card stat-card"><div class="stat-icon">★</div><div><div class="stat-value">${bestExam()}/7</div><div class="stat-label">mejor resultado</div></div></article>
+    <article class="card stat-card"><div class="stat-icon">🔥</div><div><div class="stat-value">${perfectStreak()}</div><div class="stat-label">racha reciente de 7/7</div></div></article>`;
+  document.getElementById("topic-bars").innerHTML=TOPICS.map(t=>{
+    const st=state.topicStats[t],pct=st.total?Math.round(st.correct/st.total*100):0;
+    return `<div class="topic-row"><div><strong>Tema ${t}</strong> <span class="small muted">${MODULES[t].title}</span></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><div><strong>${pct}%</strong><div class="small muted">${st.correct}/${st.total}</div></div></div>`;
+  }).join("");
+  const history=document.getElementById("attempt-history");
+  history.innerHTML=attempts?`<div style="overflow:auto"><table><thead><tr><th>Fecha</th><th>Puntaje</th><th>Duración</th><th>Temas fallados</th></tr></thead><tbody>${[...state.examAttempts].reverse().map(a=>`<tr><td>${new Date(a.date).toLocaleString("es-PE")}</td><td><strong>${a.score}/7</strong></td><td>${a.duration===null?"Sin reloj":`${Math.floor(a.duration/60)}:${String(a.duration%60).padStart(2,"0")}`}</td><td>${a.weakTopics.length?a.weakTopics.map(t=>`Tema ${t}`).join(", "):"Ninguno"}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">Aún no has realizado simulacros.</div>`;
+  const log=document.getElementById("error-log");
+  log.innerHTML=state.errorLog.length?state.errorLog.slice(0,20).map(e=>`<article class="review-item wrong"><div class="q-head"><div><strong>Tema ${e.topic}</strong> · ${e.source}<div class="small muted">${new Date(e.date).toLocaleString("es-PE")}</div></div>${e.highConfidence?'<span class="pill due">Alta confianza</span>':''}</div><div class="stem small">${e.stem}</div><div class="answer-line user-wrong"><strong>Elegiste:</strong> ${e.user}</div><div class="answer-line correct-answer"><strong>Debía ser:</strong> ${e.correct}</div><p class="small muted"><strong>Regla:</strong> ${e.rule}</p></article>`).join(""):`<div class="empty">No hay errores registrados.</div>`;
+}
+
+function exportProgress(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="progreso_pc6_lenguaje.json";a.click();URL.revokeObjectURL(url);toast("Progreso exportado.");
+}
+function resetProgress(){
+  if(!confirm("¿Deseas borrar todo el progreso, historial y cuaderno de errores?"))return;
+  state=initialState();saveState();renderProgress();renderHome();toast("Progreso reiniciado.");
+}
+
+renderHome();renderModules();renderExamStart();
+</script>
+</body>
+</html>

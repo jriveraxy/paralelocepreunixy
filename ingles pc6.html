@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Entrenador adaptativo para la PC6 de Inglés CEPREUNI, con preparación desde nivel inicial y simulacros aleatorios de 7 preguntas en formato CEPREUNI.">
+<title>PC6 Inglés CEPREUNI — Entrenador Adaptativo</title>
+<style>
+:root{
+  --uni:#8f1d2c;
+  --uni2:#b83245;
+  --green:#0d766e;
+  --green2:#14b8a6;
+  --blue:#255c99;
+  --gold:#c98b13;
+  --ink:#172033;
+  --muted:#607087;
+  --bg:#f3f6fb;
+  --paper:#ffffff;
+  --line:#d9e1ec;
+  --soft:#eef3f8;
+  --ok:#147a49;
+  --bad:#b42318;
+  --warn:#8a6116;
+  --shadow:0 18px 48px rgba(31,45,74,.11);
+  --radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 5% 0%, rgba(184,50,69,.10), transparent 26rem),
+    radial-gradient(circle at 100% 8%, rgba(13,118,110,.10), transparent 28rem),
+    var(--bg);
+  font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height:1.55;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid rgba(20,184,166,.35);outline-offset:3px}
+.container{width:min(1160px,calc(100% - 26px));margin:auto}
+.hero{padding:26px 0 10px}
+.hero-card{
+  position:relative;overflow:hidden;
+  display:grid;grid-template-columns:1.4fr .65fr;gap:28px;
+  padding:38px;border-radius:30px;color:white;
+  background:linear-gradient(135deg,#701523 0%,#a42437 48%,#0d766e 100%);
+  box-shadow:var(--shadow);
+}
+.hero-card:before,.hero-card:after{
+  content:"";position:absolute;border-radius:50%;border:44px solid rgba(255,255,255,.07)
+}
+.hero-card:before{width:250px;height:250px;right:-110px;top:-130px}
+.hero-card:after{width:190px;height:190px;left:-100px;bottom:-130px}
+.hero-copy,.hero-art{position:relative;z-index:1}
+.kicker{
+  display:inline-flex;gap:8px;align-items:center;
+  padding:7px 12px;border:1px solid rgba(255,255,255,.20);
+  background:rgba(255,255,255,.12);border-radius:999px;
+  font-size:.82rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase
+}
+h1{margin:13px 0 10px;font-size:clamp(2.15rem,5.8vw,4.6rem);line-height:1.01}
+.hero p{margin:0;max-width:760px;color:rgba(255,255,255,.88);font-size:1.04rem}
+.hero-art{display:grid;place-items:center}
+.hero-graphic{
+  width:min(270px,100%);aspect-ratio:1;border-radius:30px;
+  display:grid;place-items:center;background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(7px)
+}
+.hero-graphic svg{width:78%;height:auto}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+.hero-stat{padding:12px 14px;border-radius:15px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14)}
+.hero-stat strong{display:block;font-size:1.18rem}.hero-stat span{font-size:.78rem;color:rgba(255,255,255,.78)}
+.guide-strip{
+  margin:18px 0 4px;padding:18px;border:1px solid var(--line);border-radius:19px;background:var(--paper);
+  box-shadow:0 10px 28px rgba(31,45,74,.06)
+}
+.guide-strip h2{margin:0 0 10px;font-size:1.05rem}
+.steps-inline{display:flex;flex-wrap:wrap;gap:9px}
+.step-pill{padding:7px 11px;border-radius:999px;background:#edf5f4;border:1px solid #d6ebe8;color:#25534f;font-weight:800;font-size:.83rem}
+main{padding:16px 0 62px}
+.card{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-head{
+  padding:24px 27px 18px;border-bottom:1px solid var(--line);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:18px;
+  background:linear-gradient(180deg,#fff,#fbfcfe)
+}
+.card-head h2{margin:0;font-size:clamp(1.35rem,3vw,2rem)}
+.card-head p{margin:6px 0 0;color:var(--muted);max-width:780px}
+.tag{flex:none;padding:7px 11px;border-radius:999px;background:#f8e9ec;color:var(--uni);font-size:.78rem;font-weight:900}
+.route{padding:22px 27px 26px}
+.route-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.module-card{
+  position:relative;padding:18px;border:1px solid var(--line);border-radius:18px;background:#fbfcfe;
+  transition:.2s ease;min-height:182px
+}
+.module-card.active{border-color:#9bc9c4;box-shadow:0 10px 24px rgba(13,118,110,.10)}
+.module-card.locked{opacity:.58;filter:grayscale(.2)}
+.module-card.passed{background:#f0faf5;border-color:#a8d9bd}
+.module-num{
+  display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;
+  color:white;background:linear-gradient(135deg,var(--uni),var(--uni2));font-weight:900
+}
+.module-card.passed .module-num{background:linear-gradient(135deg,var(--ok),#29a96c)}
+.module-card h3{margin:12px 0 6px;font-size:1.05rem}
+.module-card p{margin:0;color:var(--muted);font-size:.88rem}
+.module-status{position:absolute;right:14px;top:14px;font-size:.78rem;font-weight:900;color:var(--muted)}
+.module-card button{margin-top:14px;width:100%}
+.btn{
+  border:0;border-radius:13px;padding:11px 16px;font-weight:900;transition:.18s ease
+}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{cursor:not-allowed;opacity:.47;transform:none}
+.btn-primary{color:#fff;background:linear-gradient(135deg,var(--uni),var(--uni2));box-shadow:0 10px 20px rgba(143,29,44,.17)}
+.btn-green{color:#fff;background:linear-gradient(135deg,var(--green),var(--green2));box-shadow:0 10px 20px rgba(13,118,110,.17)}
+.btn-soft{color:#334155;background:#edf1f7;border:1px solid #d9e0eb}
+.btn-gold{color:#fff;background:linear-gradient(135deg,#a66d05,var(--gold))}
+.lesson{display:none;padding:25px 27px 30px}
+.lesson.show{display:block}
+.lesson-top{display:grid;grid-template-columns:1fr .8fr;gap:18px;margin-bottom:20px}
+.rule-box,.coach-box{padding:18px;border-radius:18px;border:1px solid var(--line)}
+.rule-box{background:#f8fafc}
+.rule-box h3,.coach-box h3{margin:0 0 8px;font-size:1.03rem}
+.rule-box p,.coach-box p{margin:0;color:var(--muted)}
+.coach-box{background:linear-gradient(135deg,#fff9e9,#fffdf7);border-color:#efd99e}
+.arrow-tips{display:grid;gap:8px;margin-top:12px}
+.arrow-tip{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.72)}
+.arrow{color:var(--uni);font-weight:1000;font-size:1.08rem}
+.progress-meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.88rem;margin-bottom:8px}
+.progress{height:12px;border-radius:999px;background:#e8edf4;overflow:hidden}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--uni2),var(--green2));transition:width .3s ease}
+.practice-card{margin-top:18px;padding:20px;border:1px solid var(--line);border-radius:18px;background:white}
+.topic{display:inline-flex;padding:6px 10px;border-radius:999px;background:#eef6f5;color:var(--green);font-weight:900;font-size:.8rem}
+.practice-card h3{font-size:clamp(1.08rem,2.6vw,1.4rem);line-height:1.45;margin:14px 0 12px}
+.clue{
+  display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;
+  background:#eef4fb;border:1px solid #d6e2f0;color:#2d4f72;margin-bottom:14px
+}
+.clue strong{display:block}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.answer-btn{border:1px solid var(--line);border-radius:15px;padding:14px 16px;background:#fff;font-weight:900}
+.answer-btn:hover{border-color:#aebed1;box-shadow:0 8px 18px rgba(31,45,74,.07)}
+.answer-btn.true{background:#effaf5}.answer-btn.false{background:#fff5f3}
+.answer-btn.correct{border-color:#66ad84;background:#e8f8ee;color:var(--ok)}
+.answer-btn.wrong{border-color:#db8178;background:#fff0ed;color:var(--bad)}
+.answer-btn:disabled{cursor:default;opacity:.82}
+.feedback{display:none;margin-top:15px;padding:15px 16px;border-radius:15px;border:1px solid}
+.feedback.show{display:block;animation:fade .2s ease}
+.feedback.ok{background:#effaf5;border-color:#b7e2c7;color:#145d3b}
+.feedback.bad{background:#fff3f1;border-color:#efbdb7;color:#8e2118}
+.feedback .mini-rule{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed currentColor;opacity:.92}
+.rescue{display:none;margin-top:14px;padding:14px;border-radius:15px;background:#fff9e9;border:1px solid #edd397}
+.rescue.show{display:block}
+.rescue strong{display:block;margin-bottom:8px}
+.rescue-options{display:flex;flex-wrap:wrap;gap:8px}
+.rescue-options button{border:1px solid #dbc27c;background:#fff;border-radius:11px;padding:8px 11px;font-weight:800}
+.lesson-nav{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:18px}
+.module-result{display:none;text-align:center;padding:24px 0 4px}
+.module-result.show{display:block}
+.score-ring{
+  --p:0%;
+  width:128px;height:128px;margin:0 auto 15px;border-radius:50%;
+  display:grid;place-items:center;background:conic-gradient(var(--green2) var(--p),#e6ecf3 0);position:relative
+}
+.score-ring:after{content:"";position:absolute;inset:10px;border-radius:50%;background:white}
+.score-ring span{position:relative;z-index:1;font-size:1.42rem;font-weight:950}
+.module-result h3{margin:0 0 7px;font-size:1.45rem}
+.module-result p{margin:0 auto 16px;color:var(--muted);max-width:680px}
+.exam-lock{padding:28px;text-align:center;color:var(--muted)}
+.exam-lock .icon{font-size:2.5rem}.exam-lock strong{display:block;color:var(--ink);font-size:1.2rem;margin:8px 0}
+.exam-area{display:none}.exam-area.show{display:block}
+.exam-toolbar{
+  padding:16px 27px;border-bottom:1px solid var(--line);background:#fbfcfe;
+  display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap
+}
+.timer{padding:8px 12px;border-radius:12px;background:#fff7e8;border:1px solid #efd28d;color:#74500f;font-weight:900}
+.exam-paper{padding:24px 27px 30px;background:#fff}
+.exam-title{text-align:center;margin-bottom:19px}
+.exam-title h3{margin:0;font-family:Georgia,serif;letter-spacing:.04em}
+.exam-title p{margin:4px 0 0;color:var(--muted);font-size:.87rem}
+.exam-q{
+  margin:0 0 22px;padding:18px 18px 16px;border:1px solid #d7dbe2;border-radius:14px;
+  background:#fff;font-family:Georgia,"Times New Roman",serif
+}
+.exam-q legend{padding:0 6px;font-weight:800}
+.exam-inst{font-weight:700;margin-bottom:9px}
+.exam-text{white-space:pre-line;margin-bottom:12px}
+.exam-options{display:grid;gap:7px}
+.exam-option{
+  display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border-radius:10px;border:1px solid transparent;
+  font-family:Georgia,"Times New Roman",serif
+}
+.exam-option:hover{background:#fafafa;border-color:#e3e6ea}
+.exam-option input{margin-top:4px;accent-color:var(--uni)}
+.exam-option.correct{background:#edf8f1;border-color:#8fc6a5}
+.exam-option.wrong{background:#fff0ed;border-color:#df9189}
+.exam-exp{
+  display:none;margin-top:12px;padding:12px 13px;border-left:4px solid var(--green);
+  background:#f1f8f7;border-radius:9px;font-family:Inter,system-ui,sans-serif;color:#29475d
+}
+.exam-exp.show{display:block}
+.exam-actions{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px}
+.result{display:none;padding:25px 27px;border-top:1px solid var(--line);background:linear-gradient(180deg,#fff,#f8fafc)}
+.result.show{display:block}
+.result-grid{display:grid;grid-template-columns:160px 1fr;gap:22px;align-items:center}
+.result-box{
+  width:150px;height:150px;border-radius:28px;display:grid;place-items:center;text-align:center;color:white;
+  background:linear-gradient(135deg,var(--uni),var(--green));box-shadow:0 16px 32px rgba(43,70,90,.18)
+}
+.result-box strong{display:block;font-size:2.35rem;line-height:1}.result-box span{font-size:.78rem;opacity:.85}
+.result h3{margin:0 0 7px;font-size:1.55rem}.result p{margin:0;color:var(--muted)}
+.missed-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.missed-tag{padding:6px 9px;border-radius:999px;background:#fff1ef;color:#8f2e24;font-weight:800;font-size:.8rem}
+.result-buttons{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.remedial{display:none;padding:24px 27px;border-top:1px solid var(--line);background:#fffaf0}
+.remedial.show{display:block}
+.remedial h3{margin:0 0 6px}.remedial p{margin:0 0 15px;color:var(--muted)}
+.remedial-q{padding:16px;border:1px solid #ead7a4;border-radius:15px;background:white;margin-bottom:12px}
+.remedial-q strong{display:block;margin-bottom:10px}
+.remedial-q button{margin-right:8px;margin-bottom:6px}
+.mastery-banner{
+  display:none;margin-top:20px;padding:22px;border-radius:18px;text-align:center;color:white;
+  background:linear-gradient(135deg,#0a6a46,#14a66d);box-shadow:0 14px 30px rgba(10,106,70,.18)
+}
+.mastery-banner.show{display:block}
+.mastery-banner h3{margin:0 0 6px;font-size:1.5rem}.mastery-banner p{margin:0;color:rgba(255,255,255,.86)}
+.footer{padding:0 0 42px;color:var(--muted);font-size:.86rem}
+.footer-box{padding:18px 20px;border-top:1px solid var(--line)}
+.footer-box p{margin:5px 0}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.hidden{display:none!important}
+@media(max-width:860px){
+  .hero-card{grid-template-columns:1fr;padding:28px}
+  .hero-art{min-height:170px}.hero-graphic{max-width:190px}
+  .route-grid{grid-template-columns:1fr 1fr}.lesson-top{grid-template-columns:1fr}
+  .result-grid{grid-template-columns:1fr;text-align:center}.result-box{margin:auto}.result-buttons{justify-content:center}
+}
+@media(max-width:590px){
+  .container{width:min(100% - 16px,1160px)}
+  .hero{padding-top:9px}.hero-card{padding:23px 18px;border-radius:23px}
+  .hero-stats{grid-template-columns:1fr 1fr}
+  .card-head,.route,.lesson,.exam-paper,.result,.remedial{padding-left:17px;padding-right:17px}
+  .card-head{flex-direction:column}
+  .route-grid{grid-template-columns:1fr}.tf{grid-template-columns:1fr}
+  .lesson-nav,.exam-actions{flex-direction:column;align-items:stretch}
+  .lesson-nav .btn,.exam-actions .btn{width:100%}
+  .exam-toolbar{padding:14px 17px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="container">
+    <div class="hero-card">
+      <div class="hero-copy">
+        <span class="kicker">📘 Desde cero hasta 7/7</span>
+        <h1>PC6 Inglés CEPREUNI</h1>
+        <p>Una ruta guiada para quien sabe poco inglés: reglas mínimas, pistas en español, preguntas de verdadero/falso, rescate inmediato cuando te equivocas y simulacros aleatorios de 7 preguntas con formato CEPREUNI.</p>
+        <div class="hero-stats">
+          <div class="hero-stat"><strong>6</strong><span>módulos progresivos</span></div>
+          <div class="hero-stat"><strong>36</strong><span>preguntas guiadas</span></div>
+          <div class="hero-stat"><strong>7</strong><span>preguntas por PC6</span></div>
+          <div class="hero-stat"><strong>7/7</strong><span>meta de excelencia</span></div>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-graphic">
+          <svg viewBox="0 0 260 260">
+            <rect x="36" y="34" width="188" height="160" rx="24" fill="white" opacity=".97"/>
+            <path d="M61 70h136M61 101h90M61 132h118M61 163h72" stroke="#d8e1ec" stroke-width="14" stroke-linecap="round"/>
+            <circle cx="184" cy="166" r="32" fill="#0d766e"/>
+            <path d="M169 166l11 11 21-27" fill="none" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M86 216h88" stroke="rgba(255,255,255,.82)" stroke-width="11" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="guide-strip">
+      <h2>Cómo aprenderás</h2>
+      <div class="steps-inline">
+        <span class="step-pill">1. Mira una regla muy corta</span>
+        <span class="step-pill">2. Sigue las flechas de la pista</span>
+        <span class="step-pill">3. Responde V/F</span>
+        <span class="step-pill">4. Corrige con una miniayuda</span>
+        <span class="step-pill">5. Aprueba cada módulo</span>
+        <span class="step-pill">6. Repite simulacros hasta 7/7</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="card" id="routeCard">
+    <div class="card-head">
+      <div>
+        <h2>Ruta guiada de preparación</h2>
+        <p>Cada módulo parte de una idea básica. Para avanzar necesitas al menos 5 aciertos de 6; si no, el sistema te hace repetir con preguntas nuevas.</p>
+      </div>
+      <span class="tag">PASO 1</span>
+    </div>
+    <div class="route">
+      <div class="route-grid" id="moduleGrid"></div>
+      <div class="lesson" id="lessonArea"></div>
+    </div>
+  </section>
+
+  <section class="card" id="examCard">
+    <div class="card-head">
+      <div>
+        <h2>Simulacro aleatorio PC6</h2>
+        <p>Exactamente 7 preguntas, numeradas del 46 al 52, con instrucciones, cinco alternativas y formatos semejantes a los exámenes compartidos.</p>
+      </div>
+      <span class="tag">PASO 2</span>
+    </div>
+
+    <div class="exam-lock" id="examLock">
+      <div class="icon">🔒</div>
+      <strong>Completa los seis módulos para desbloquear el simulacro.</strong>
+      <span>La preparación está diseñada para llevarte desde lo elemental hasta preguntas del estilo CEPREUNI.</span>
+    </div>
+
+    <div class="exam-area" id="examArea">
+      <div class="exam-toolbar">
+        <div class="timer">⏱️ <span id="timer">12:00</span></div>
+        <div>Mejor puntaje: <strong id="bestScore">—</strong></div>
+        <button class="btn btn-soft" type="button" id="newExamTop">Generar otra PC6</button>
+      </div>
+      <form class="exam-paper" id="examForm">
+        <div class="exam-title">
+          <h3>INGLÉS</h3>
+          <p>Simulacro de práctica — preguntas 46 a 52</p>
+        </div>
+        <div id="examQuestions"></div>
+        <div class="exam-actions">
+          <button class="btn btn-soft" type="button" id="clearExam">Limpiar respuestas</button>
+          <button class="btn btn-primary" type="submit">Calificar simulacro</button>
+        </div>
+      </form>
+      <div class="result" id="resultPanel">
+        <div class="result-grid">
+          <div class="result-box"><div><strong id="resultScore">0/7</strong><span>resultado</span></div></div>
+          <div>
+            <h3 id="resultTitle"></h3>
+            <p id="resultText"></p>
+            <div class="missed-tags" id="missedTags"></div>
+            <div class="result-buttons">
+              <button class="btn btn-green" type="button" id="newExamBtn">Nuevo simulacro</button>
+              <button class="btn btn-soft" type="button" id="reviewBtn">Revisar explicaciones</button>
+              <button class="btn btn-gold hidden" type="button" id="reinforceBtn">Hacer refuerzo dirigido</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="remedial" id="remedialArea"></div>
+      <div class="mastery-banner" id="masteryBanner">
+        <h3>🏆 Nivel excelente alcanzado</h3>
+        <p>Lograste 7/7 en un simulacro aleatorio. Genera otro para confirmar que el dominio se mantiene con preguntas distintas.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>Regla de oro de la PC6</h2>
+        <p>Antes de elegir una alternativa, sigue siempre esta secuencia.</p>
+      </div>
+      <span class="tag">MÉTODO</span>
+    </div>
+    <div class="route">
+      <div class="route-grid">
+        <div class="module-card active"><span class="module-num">1</span><h3>Busca la palabra de tiempo</h3><p>Yesterday, last, ago → pasado. Now, right now → continuo. Just, already, yet → perfecto.</p></div>
+        <div class="module-card active"><span class="module-num">2</span><h3>Localiza el auxiliar</h3><p>Did, can, will, must → verbo base. Am/is/are → -ing. Have/has/had → participio.</p></div>
+        <div class="module-card active"><span class="module-num">3</span><h3>Revisa sujeto y sentido</h3><p>He/she/it usa -s en presente simple. Después, verifica que la oración tenga sentido completo.</p></div>
+      </div>
+    </div>
+    <div class="footer-box">
+      <p><strong>Base gramatical:</strong> Murphy, <em>English Grammar in Use</em>; Swan, <em>Practical English Usage</em>; Huddleston & Pullum, <em>The Cambridge Grammar of the English Language</em>.</p>
+      <p>El banco reproduce patrones observados en los ciclos compartidos; no es una clave oficial ni garantiza la distribución exacta de un examen futuro.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer"><div class="container"></div></footer>
+
+<script>
+(() => {
+"use strict";
+
+const modules = [
+{
+  id:"basics",
+  title:"Base mínima: sujeto, be y posesivos",
+  subtitle:"I, you, he, she; am/is/are; my/mine; her/hers.",
+  rule:"Primero identifica quién realiza la acción. Luego elige la forma que corresponde a esa persona.",
+  tips:[
+    "I → am. He/She/It → is. You/We/They → are.",
+    "Antes de un sustantivo usa my, your, his, her, our, their.",
+    "Si el sustantivo ya no aparece, usa mine, yours, hers, ours, theirs."
+  ],
+  bank:[
+    {s:"“She is my sister” está correctamente escrito.",a:true,e:"She es el pronombre sujeto para una mujer.",r:"she"},
+    {s:"“Her name is Anna” usa correctamente her antes de un sustantivo.",a:true,e:"Her funciona como adjetivo posesivo delante de name.",r:"her"},
+    {s:"“Hers name is Anna” está correctamente escrito.",a:false,e:"Hers reemplaza al sustantivo. Antes de name debe ir her.",r:"her"},
+    {s:"“This book is mine” está correctamente escrito.",a:true,e:"Mine reemplaza a my book.",r:"mine"},
+    {s:"“This is mine book” está correctamente escrito.",a:false,e:"Antes de book debe usarse my: This is my book.",r:"my"},
+    {s:"“They are my friends” usa correctamente are.",a:true,e:"They es plural y se combina con are.",r:"are"},
+    {s:"“He are a student” está correctamente escrito.",a:false,e:"Con he corresponde is: He is a student.",r:"is"},
+    {s:"“I am ready” está correctamente escrito.",a:true,e:"Con I siempre se usa am.",r:"am"}
+  ]
+},
+{
+  id:"present",
+  title:"Presente simple y continuo",
+  subtitle:"Rutinas, tercera persona y acciones que ocurren ahora.",
+  rule:"Una rutina usa presente simple. Una acción de este momento usa am/is/are + verbo-ing.",
+  tips:[
+    "Every day / usually / always → presente simple.",
+    "Now / right now / Listen! → presente continuo.",
+    "He/She/It añade -s o -es en presente simple."
+  ],
+  bank:[
+    {s:"“My father usually goes to work by bus” está correctamente escrito.",a:true,e:"My father = he; por eso go cambia a goes.",r:"goes"},
+    {s:"“Many teachers explains the lesson” está correctamente escrito.",a:false,e:"Teachers es plural: explain, sin -s.",r:"explain"},
+    {s:"“The teacher is drawing right now” describe una acción actual.",a:true,e:"Right now es una señal del presente continuo.",r:"is drawing"},
+    {s:"“She study English every day” está correctamente escrito.",a:false,e:"Con she, study cambia a studies.",r:"studies"},
+    {s:"“They are watching TV now” está correctamente escrito.",a:true,e:"They + are + watching forma el presente continuo.",r:"are watching"},
+    {s:"“He doesn’t goes to school” está correctamente escrito.",a:false,e:"Después de doesn’t va verbo base: go.",r:"go"},
+    {s:"“Listen! Somebody is knocking” está correctamente escrito.",a:true,e:"Listen! indica una acción que ocurre en este momento.",r:"is knocking"},
+    {s:"“Do she work here?” está correctamente escrito.",a:false,e:"Con she se usa Does: Does she work here?",r:"Does"}
+  ]
+},
+{
+  id:"past",
+  title:"Pasado simple y there was/were",
+  subtitle:"Did, didn’t, verbos irregulares y marcadores pasados.",
+  rule:"En afirmativa usa el verbo pasado. Con did o didn’t, el verbo vuelve a su forma base.",
+  tips:[
+    "Yesterday / last / ago → pasado.",
+    "Did + sujeto + verbo base: Did you see?",
+    "There was = singular; there were = plural."
+  ],
+  bank:[
+    {s:"“Did you see a film last night?” está correctamente escrito.",a:true,e:"Después de did se usa el verbo base see.",r:"see"},
+    {s:"“Did you saw a film?” está correctamente escrito.",a:false,e:"Saw no va después de did; debe ser see.",r:"see"},
+    {s:"“She didn’t want to see the tiger” está correctamente escrito.",a:true,e:"Después de didn’t se usa want, no wanted.",r:"want"},
+    {s:"“There were many people yesterday” está correctamente escrito.",a:true,e:"People es plural y yesterday indica pasado.",r:"were"},
+    {s:"“There was many students in class” está correctamente escrito.",a:false,e:"Many students es plural: There were.",r:"were"},
+    {s:"“Last week, Helen went to the zoo” está correctamente escrito.",a:true,e:"Went es el pasado irregular de go.",r:"went"},
+    {s:"“I didn’t went to class” está correctamente escrito.",a:false,e:"Después de didn’t debe usarse go.",r:"go"},
+    {s:"“My dog was playing last night” puede describir una acción en desarrollo en el pasado.",a:true,e:"Was playing es pasado continuo.",r:"was playing"}
+  ]
+},
+{
+  id:"modals",
+  title:"Modales, futuro y condicional",
+  subtitle:"Can, may, must, should, will y be going to.",
+  rule:"Los modales van directamente con verbo base. En el primer condicional, if lleva presente y la otra parte lleva will.",
+  tips:[
+    "Can / may / must / should / will → verbo base.",
+    "Predicción con evidencia → be going to.",
+    "If + presente, will + verbo base."
+  ],
+  bank:[
+    {s:"“She can swim” está correctamente escrito.",a:true,e:"Can va con la forma base swim.",r:"swim"},
+    {s:"“She can swims” está correctamente escrito.",a:false,e:"Después de can nunca se añade -s.",r:"swim"},
+    {s:"“May I borrow your pen?” es una petición cortés.",a:true,e:"May I…? se usa para pedir permiso.",r:"May"},
+    {s:"“You must to study” está correctamente escrito.",a:false,e:"Must va directamente con study, sin to.",r:"study"},
+    {s:"“If she studies, she will pass” es un primer condicional correcto.",a:true,e:"If + presente; will + verbo base.",r:"will pass"},
+    {s:"“If she will study, she will pass” es la forma estándar.",a:false,e:"En la cláusula con if se usa presente: If she studies.",r:"studies"},
+    {s:"“There are dark clouds. It is going to rain” expresa una predicción con evidencia.",a:true,e:"Las nubes son la evidencia presente.",r:"is going to rain"},
+    {s:"“I will tells you tomorrow” está correctamente escrito.",a:false,e:"Después de will va tell, sin -s.",r:"tell"}
+  ]
+},
+{
+  id:"perfect",
+  title:"Presente perfecto y pasado perfecto",
+  subtitle:"Have/has/had + participio; just, already, yet y by.",
+  rule:"Have/has/had necesitan participio. El presente perfecto conecta con el presente; el pasado perfecto marca una acción anterior a otra pasada.",
+  tips:[
+    "Have/has + participio: has broken, have read.",
+    "Had + participio: had eaten, had gone.",
+    "Just/already suelen ir antes del participio; yet suele ir al final."
+  ],
+  bank:[
+    {s:"“My brother has just broken his arm” está correctamente escrito.",a:true,e:"Has + just + participio broken.",r:"broken"},
+    {s:"“She has went to Cusco” está correctamente escrito.",a:false,e:"El participio de go es gone: has gone.",r:"gone"},
+    {s:"“Have you ever visited Arequipa?” está correctamente escrito.",a:true,e:"Have + participio visited pregunta por experiencia.",r:"visited"},
+    {s:"“I haven’t finished yet” está correctamente escrito.",a:true,e:"Yet se usa con frecuencia al final de negativas.",r:"yet"},
+    {s:"“By 10:00, she had eaten breakfast” indica una acción terminada antes de las 10.",a:true,e:"Had eaten es pasado perfecto y by marca límite.",r:"had eaten"},
+    {s:"“She had woke up” está correctamente escrito.",a:false,e:"El participio correcto es woken: had woken up.",r:"woken"},
+    {s:"“He has already finish the project” está correctamente escrito.",a:false,e:"Debe usarse el participio finished.",r:"finished"},
+    {s:"“They had left before I arrived” está correctamente escrito.",a:true,e:"Had left ocurrió antes de arrived.",r:"had left"}
+  ]
+},
+{
+  id:"examSkills",
+  title:"Comparativos, adverbios, phrasal verbs y lectura",
+  subtitle:"Funnier, the tallest, angrily, look after y comprensión literal.",
+  rule:"En estas preguntas no basta la forma: también debes comprobar que la oración tenga sentido.",
+  tips:[
+    "Than suele anunciar comparativo; in/of a group suele anunciar superlativo.",
+    "Un adverbio explica cómo ocurre una acción: spoke angrily.",
+    "En lectura, subraya nombres, negaciones, horas y palabras como before/after."
+  ],
+  bank:[
+    {s:"“My best friend is funnier than me” está correctamente escrito.",a:true,e:"Funny cambia a funnier en comparativo.",r:"funnier"},
+    {s:"“Jorge is the tallest in the room” está correctamente escrito.",a:true,e:"Se compara con todo el grupo, por eso se usa superlativo.",r:"the tallest"},
+    {s:"“Pink tulips are beautifuler than red roses” está correctamente escrito.",a:false,e:"Con beautiful se usa more beautiful.",r:"more beautiful"},
+    {s:"En “Her mom spoke angrily”, angrily explica cómo habló.",a:true,e:"Angrily es un adverbio de modo.",r:"angrily"},
+    {s:"“Look after the baby” significa cuidar al bebé.",a:true,e:"Look after = cuidar.",r:"look after"},
+    {s:"“Turn off the lights” significa encender las luces.",a:false,e:"Turn off significa apagar; turn on significa encender.",r:"turn off"},
+    {s:"Si un texto dice “They aren’t tired”, la afirmación “They are tired” es verdadera.",a:false,e:"La negación aren’t cambia completamente el sentido.",r:"aren’t"},
+    {s:"Si alguien llegó a las 7:20 y el tren salió a las 7:15, esa persona perdió el tren.",a:true,e:"Llegó cinco minutos después de la salida.",r:"missed"}
+  ]
+}
+];
+
+const examPools = [
+[
+{inst:"En el siguiente diálogo, complete los espacios en blanco con la alternativa correcta.",text:"Diana: ___ you ___ a film last night?\nLeo: No, I ___.",o:["Do – saw – didn’t","Did – see – don’t","Do – see – don’t","Did – saw – didn’t","Did – see – didn’t"],a:4,cat:"Pasado simple",e:"Last night exige pasado: Did + sujeto + verbo base; respuesta breve: didn’t."},
+{inst:"En el siguiente diálogo, complete los espacios en blanco con la alternativa correcta.",text:"A: ___ your brother ___ to class yesterday?\nB: No, he ___.",o:["Did – go – didn’t","Did – went – didn’t","Does – go – doesn’t","Do – went – don’t","Was – go – wasn’t"],a:0,cat:"Pasado simple",e:"Yesterday exige Did + go; la respuesta breve negativa es didn’t."},
+{inst:"Complete el texto con los verbos en pasado simple.",text:"Last Saturday, Julia ___ to the market. She ___ some fruit, but she ___ any milk.",o:["went – bought – didn’t buy","go – bought – didn’t bought","went – buy – doesn’t buy","gone – bought – didn’t buy","did go – buy – didn’t bought"],a:0,cat:"Pasado simple",e:"Went y bought son pasados; después de didn’t se usa buy."},
+{inst:"Elija la alternativa que presenta una gramática correcta.",text:"Seleccione la oración correctamente escrita.",o:["I didn’t saw him yesterday.","Did she went to class?","They didn’t finish the test.","He don’t visited Lima.","We did bought the tickets."],a:2,cat:"Pasado simple",e:"Después de didn’t va verbo base: didn’t finish."}
+],
+[
+{inst:"En el siguiente diálogo, complete los espacios en blanco con la alternativa correcta.",text:"A: What ___ you ___ right now?\nB: I ___ for my English exam.",o:["do – do – study","are – doing – am studying","did – do – studied","are – do – am study","is – doing – study"],a:1,cat:"Presente continuo",e:"Right now exige are doing / am studying."},
+{inst:"Complete la conversación correctamente.",text:"A: Is Harold ___ to a football match next weekend?\nB: No, he’s ___ at the office on Saturday.",o:["gone – to work","going – working","go – did work","will go – will work","to go – works"],a:1,cat:"Futuro",e:"El presente continuo puede expresar arreglos futuros: is going / is working."},
+{inst:"En el siguiente diálogo, complete los espacios en blanco con la alternativa correcta.",text:"A: ___ you ___ a party?\nB: No, I ___. I am studying now.",o:["Do – having – am not","Do – have – don’t","Are – having – am not","Are – have – am","Is – having – am not"],a:2,cat:"Presente continuo",e:"Pregunta continua: Are you having…? Respuesta: No, I am not."},
+{inst:"Complete la conversación correctamente.",text:"A: What songs ___ they play at the concert next month?\nB: I imagine they ___ play our favorite songs.",o:["will – will","do – will","will – do","did – will","are – will to"],a:0,cat:"Futuro con will",e:"Will + verbo base sirve para predicciones."}
+],
+[
+{inst:"Relacione cada enunciado con la palabra apropiada.",text:"I. Her mom spoke ___ because the vase was broken.\nII. I went to bed at 3 a.m., so I woke up ___.\nIII. I practiced a lot, so I did the exercise ___.\n\na. late   b. easily   c. angrily",o:["Ib; IIc; IIIa","Ia; IIb; IIIc","Ic; IIb; IIIa","Ic; IIa; IIIb","Ib; IIa; IIIc"],a:3,cat:"Adverbios",e:"Spoke angrily; woke up late; did it easily."},
+{inst:"Seleccione la opción que complete correctamente cada oración.",text:"I. My best friend is ___ than me.\nII. Jorge is ___ in this room.\nIII. Pink tulips are ___ than red roses.\n\na. more beautiful   b. the tallest   c. funnier",o:["Ic; IIb; IIIa","Ib; IIa; IIIc","Ia; IIc; IIIb","Ib; IIc; IIIa","Ic; IIa; IIIb"],a:0,cat:"Comparativos",e:"Funnier than; the tallest in the room; more beautiful than."},
+{inst:"Relacione cada oración con la expresión correcta.",text:"I. Please ___ the lights before leaving.\nII. My aunt ___ the baby yesterday.\nIII. We ___ milk, so we went to the store.\n\na. looked after   b. ran out of   c. turn off",o:["Ic; IIa; IIIb","Ia; IIc; IIIb","Ib; IIa; IIIc","Ic; IIb; IIIa","Ia; IIb; IIIc"],a:0,cat:"Phrasal verbs",e:"Turn off = apagar; look after = cuidar; run out of = quedarse sin."},
+{inst:"Seleccione la opción que complete correctamente cada oración.",text:"I. The test was very ___, so I finished quickly.\nII. The teacher spoke ___ because the class was noisy.\nIII. This book is ___ than that one.\n\na. more interesting   b. angrily   c. easy",o:["Ic; IIb; IIIa","Ia; IIc; IIIb","Ib; IIa; IIIc","Ic; IIa; IIIb","Ia; IIb; IIIc"],a:0,cat:"Adjetivos y adverbios",e:"Easy describe test; angrily modifica spoke; more interesting es comparativo."}
+],
+[
+{inst:"Elija la alternativa que presente una gramática correcta.",text:"Seleccione la oración correctamente escrita.",o:["A playful monkey jumps in the woods.","His sister sleep on the couch every day.","Many teachers explains the lesson.","Mary and me doesn’t write letters.","My friends washes their clothes."],a:0,cat:"Concordancia",e:"Monkey es singular, por eso jumps. Las demás tienen errores de concordancia o pronombre."},
+{inst:"Elija la alternativa que presente una gramática correcta.",text:"Seleccione la oración correctamente escrita.",o:["She can speaks English.","My father usually goes to work by bus.","There was many people yesterday.","The teacher are drawing now.","Your friends washes the clothes."],a:1,cat:"Concordancia",e:"My father = he, por eso goes."},
+{inst:"Elija la alternativa que presente una gramática correcta.",text:"Seleccione la oración correctamente escrita.",o:["This book is my.","She is my sister and hers name is Ana.","There were many students in the room.","He doesn’t goes to school.","They is studying now."],a:2,cat:"Corrección integral",e:"There were concuerda con many students y pasado."},
+{inst:"Elija la alternativa que presente una gramática correcta.",text:"Seleccione la oración correctamente escrita.",o:["May I borrow your pen, please?","You must to study tonight.","He will goes tomorrow.","She can rides a bike.","If he will study, he passes."],a:0,cat:"Modales",e:"May + sujeto + verbo base es correcto."}
+],
+[
+{inst:"Complete la oración.",text:"My brother has ___ broken his arm, so he can’t play today.",o:["ever","never","yet","just","still"],a:3,cat:"Presente perfecto",e:"Has just broken expresa una acción muy reciente."},
+{inst:"En el siguiente diálogo, complete los espacios en blanco con la alternativa correcta.",text:"A: ___ Elena ever ___ abroad?\nB: Yes, she ___.",o:["Have – travel – have","Has – traveled – has","Did – traveled – did","Has – travel – have","Have – traveled – has"],a:1,cat:"Presente perfecto",e:"Elena es singular: Has + participio traveled; respuesta: she has."},
+{inst:"Complete la oración con la alternativa correcta.",text:"By the time the guests arrived, Paula ___ dinner.",o:["has prepared","had prepared","prepared already now","was prepare","did prepared"],a:1,cat:"Pasado perfecto",e:"La preparación ocurrió antes de otra acción pasada: had prepared."},
+{inst:"Complete el texto con la alternativa correcta.",text:"Tom has ___ finished his project, but Ana hasn’t finished hers ___.",o:["yet – already","already – yet","ever – never","just – already","since – for"],a:1,cat:"Presente perfecto",e:"Already en afirmativa; yet al final de negativa."}
+],
+[
+{inst:"Complete las oraciones correctamente.",text:"I ___ the baby yesterday.\nPlease ___ the lights when you leave the room.",o:["thought over – go out","ran out of – put away","picked up – wake up","put away – burn out","looked after – turn off"],a:4,cat:"Phrasal verbs",e:"Look after = cuidar; turn off = apagar."},
+{inst:"Complete los espacios en blanco con los verbos modales correctos.",text:"___ I borrow your T-shirt, please?\nYou ___ brush your teeth regularly.",o:["Have – can’t","Should – may","May – should","Ought – can","Must – shouldn’t"],a:2,cat:"Modales",e:"May I…? pide permiso; should expresa recomendación."},
+{inst:"Complete el diálogo correctamente.",text:"A: ___ you close the window? It’s cold in here.\nB: Yes, I ___.",o:["Are – am","Can – can’t","Can – can","Do – do","Did – did"],a:2,cat:"Can / can’t",e:"Petición con Can you…? Respuesta afirmativa: Yes, I can."},
+{inst:"Complete la oración con la alternativa correcta.",text:"If my parents ___ to my teacher, I ___ get another chance.",o:["talk – will","will talk – will","talks – will","talk – will gets","will talk – get"],a:0,cat:"Primer condicional",e:"If + presente simple; will + verbo base."}
+],
+[
+{inst:"Lea el texto y elija la afirmación correcta.",text:"Kevin’s presentation is today at 4 p.m. His partner can’t arrive early. Charles can’t go because his mother is sick and she can’t stay alone. Charles can watch the presentation online.",o:["Charles can stay at home with his mother.","Kevin’s partner can arrive early.","Charles cannot watch the presentation.","The presentation is tomorrow.","Kevin cannot present today."],a:0,cat:"Comprensión lectora",e:"Se infiere que Charles se quedará con su madre y verá la presentación en línea."},
+{inst:"Lea el texto y responda la pregunta planteada.",text:"Henry VIII was King of England from 1509 to 1546 and is famous for separating the Church of England from the Roman Catholic Church.\n\nWhy is Henry VIII famous according to the text?",o:["Because he was a musician.","Because he had one wife.","Because he separated the two churches.","Because he moved to France.","Because he was a nurse."],a:2,cat:"Comprensión lectora",e:"La razón está expresada directamente en el texto."},
+{inst:"Lea el texto y escriba T (verdadero) o F (falso).",text:"Vanessa and Christopher are friends. She is a lawyer, and he is a nurse. They aren’t tired today.\n\nI. Vanessa is tired today.\nII. Christopher isn’t tired today.\nIII. Vanessa isn’t a lawyer.\nIV. They are lawyers.",o:["FTFF","TTFF","TFTF","FFFF","FFTF"],a:0,cat:"Comprensión V/F",e:"I F; II T; III F; IV F → FTFF."},
+{inst:"Lea el texto y elija la afirmación correcta.",text:"Lucia arrived at the station at 7:20 a.m. The train had left at 7:15 a.m.",o:["Lucia arrived before the train left.","Lucia missed the train.","The train left at 7:30.","Lucia arrived at 7:10.","The train waited for Lucia."],a:1,cat:"Comprensión temporal",e:"Lucia llegó cinco minutos después de la salida."}
+]
+];
+
+let passed = JSON.parse(localStorage.getItem("pc6PassedModules") || "[]");
+let currentModule = null, moduleQuestions = [], qIndex = 0, firstTryScore = 0, answered = false;
+const moduleGrid = document.getElementById("moduleGrid");
+const lessonArea = document.getElementById("lessonArea");
+
+function shuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function savePassed(){localStorage.setItem("pc6PassedModules",JSON.stringify(passed))}
+function moduleUnlocked(i){return i===0 || passed.includes(modules[i-1].id)}
+function renderModules(){
+  moduleGrid.innerHTML="";
+  modules.forEach((m,i)=>{
+    const isPassed=passed.includes(m.id), unlocked=moduleUnlocked(i);
+    const d=document.createElement("div");
+    d.className=`module-card ${isPassed?"passed":unlocked?"active":"locked"}`;
+    d.innerHTML=`<span class="module-num">${i+1}</span><span class="module-status">${isPassed?"✓ Aprobado":unlocked?"Disponible":"🔒 Bloqueado"}</span><h3>${m.title}</h3><p>${m.subtitle}</p><button class="btn ${isPassed?"btn-green":unlocked?"btn-primary":"btn-soft"}" ${unlocked?"":"disabled"}>${isPassed?"Repasar módulo":"Empezar módulo"}</button>`;
+    if(unlocked)d.querySelector("button").addEventListener("click",()=>startModule(i));
+    moduleGrid.appendChild(d);
+  });
+  updateExamLock();
+}
+function startModule(i){
+  currentModule=i;
+  moduleQuestions=shuffle(modules[i].bank).slice(0,6);
+  qIndex=0;firstTryScore=0;answered=false;
+  renderLesson();
+  lessonArea.classList.add("show");
+  lessonArea.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderLesson(){
+  const m=modules[currentModule], q=moduleQuestions[qIndex];
+  lessonArea.innerHTML=`
+    <div class="lesson-top">
+      <div class="rule-box"><h3>Regla mínima</h3><p>${m.rule}</p></div>
+      <div class="coach-box"><h3>🧭 Pistas del entrenador</h3><div class="arrow-tips">${m.tips.map(t=>`<div class="arrow-tip"><span class="arrow">➜</span><span>${t}</span></div>`).join("")}</div></div>
+    </div>
+    <div id="lessonActive">
+      <div class="progress-meta"><span>Pregunta ${qIndex+1} de 6</span><span>Aciertos al primer intento: ${firstTryScore}</span></div>
+      <div class="progress"><div style="width:${(qIndex/6)*100}%"></div></div>
+      <div class="practice-card">
+        <span class="topic">${m.title}</span>
+        <h3>${q.s}</h3>
+        <div class="clue"><span class="arrow">➜</span><div><strong>Qué debes mirar</strong>${m.tips[qIndex % m.tips.length]}</div></div>
+        <div class="tf">
+          <button class="answer-btn true" type="button" data-v="true">✓ Verdadero</button>
+          <button class="answer-btn false" type="button" data-v="false">✗ Falso</button>
+        </div>
+        <div class="feedback" id="practiceFeedback"></div>
+        <div class="rescue" id="rescueBox"></div>
+        <div class="lesson-nav">
+          <button class="btn btn-soft" type="button" id="backRoute">Volver a los módulos</button>
+          <button class="btn btn-primary" type="button" id="nextPractice" disabled>${qIndex===5?"Ver resultado":"Siguiente"}</button>
+        </div>
+      </div>
+    </div>
+    <div class="module-result" id="moduleResult"></div>`;
+  lessonArea.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>answerPractice(b.dataset.v==="true",b)));
+  document.getElementById("backRoute").addEventListener("click",()=>{lessonArea.classList.remove("show");document.getElementById("routeCard").scrollIntoView({behavior:"smooth"})});
+  document.getElementById("nextPractice").addEventListener("click",nextPractice);
+}
+function answerPractice(value,button){
+  if(answered)return;
+  answered=true;
+  const q=moduleQuestions[qIndex], correct=value===q.a;
+  if(correct)firstTryScore++;
+  const buttons=lessonArea.querySelectorAll("[data-v]");
+  buttons.forEach(b=>b.disabled=true);
+  button.classList.add(correct?"correct":"wrong");
+  if(!correct){
+    const right=[...buttons].find(b=>(b.dataset.v==="true")===q.a); right.classList.add("correct");
+  }
+  const fb=document.getElementById("practiceFeedback");
+  fb.className=`feedback show ${correct?"ok":"bad"}`;
+  fb.innerHTML=`<strong>${correct?"¡Muy bien!":"No pasa nada: aquí está la idea clave."}</strong>${q.e}<span class="mini-rule">➜ Forma que debes recordar: <strong>${q.r}</strong></span>`;
+  if(!correct){
+    const rescue=document.getElementById("rescueBox");
+    rescue.classList.add("show");
+    rescue.innerHTML=`<strong>Mini-rescate: haz clic en la forma correcta para fijarla.</strong><div class="rescue-options"><button type="button">${q.r}</button><button type="button">${makeDistractor(q.r)}</button></div>`;
+    const opts=shuffle([...rescue.querySelectorAll("button")]);
+    rescue.querySelector(".rescue-options").innerHTML="";
+    opts.forEach(x=>{
+      rescue.querySelector(".rescue-options").appendChild(x);
+      x.addEventListener("click",()=>{
+        if(x.textContent===q.r){x.style.background="#e7f7ed";x.style.borderColor="#6bad84";x.textContent+=" ✓";document.getElementById("nextPractice").disabled=false}
+        else{x.style.background="#fff0ed";x.style.borderColor="#d77f76";x.textContent+=" ✗"}
+      },{once:true});
+    });
+  }else document.getElementById("nextPractice").disabled=false;
+}
+function makeDistractor(x){
+  if(x.includes(" "))return x.replace(/\b(is|are|has|had|will)\b/,"do");
+  if(x.endsWith("s"))return x.slice(0,-1);
+  return x+"s";
+}
+function nextPractice(){
+  if(qIndex<5){qIndex++;answered=false;renderLesson()}
+  else finishModule();
+}
+function finishModule(){
+  const result=document.getElementById("moduleResult");
+  document.getElementById("lessonActive").classList.add("hidden");
+  result.classList.add("show");
+  const pct=Math.round(firstTryScore/6*100), passedNow=firstTryScore>=5;
+  result.innerHTML=`<div class="score-ring" style="--p:${pct}%"><span>${firstTryScore}/6</span></div><h3>${passedNow?"Módulo aprobado":"Necesitas una vuelta breve"}</h3><p>${passedNow?"Ya dominas esta base. Se ha desbloqueado el siguiente módulo.":"Para avanzar necesitas 5/6. Repetirás el módulo con una selección nueva; las explicaciones ya vistas te ayudarán."}</p><button class="btn ${passedNow?"btn-green":"btn-primary"}" id="moduleEndBtn">${passedNow?"Continuar ruta":"Repetir módulo"}</button>`;
+  if(passedNow && !passed.includes(modules[currentModule].id)){passed.push(modules[currentModule].id);savePassed()}
+  document.getElementById("moduleEndBtn").addEventListener("click",()=>{
+    if(passedNow){lessonArea.classList.remove("show");renderModules();document.getElementById("routeCard").scrollIntoView({behavior:"smooth"})}
+    else startModule(currentModule);
+  });
+}
+function updateExamLock(){
+  const all=modules.every(m=>passed.includes(m.id));
+  document.getElementById("examLock").classList.toggle("hidden",all);
+  document.getElementById("examArea").classList.toggle("show",all);
+  if(all && !currentExam.length){createExam(false)}
+}
+renderModules();
+
+const examQuestionsEl=document.getElementById("examQuestions");
+const examForm=document.getElementById("examForm");
+const resultPanel=document.getElementById("resultPanel");
+const remedialArea=document.getElementById("remedialArea");
+const masteryBanner=document.getElementById("masteryBanner");
+let currentExam=[],examSubmitted=false,timerId=null,seconds=720,lastMissed=[];
+
+function createExam(scroll=true){
+  currentExam=examPools.map(pool=>pool[Math.floor(Math.random()*pool.length)]);
+  examSubmitted=false;lastMissed=[];resultPanel.classList.remove("show");remedialArea.classList.remove("show");masteryBanner.classList.remove("show");
+  renderExam();startTimer();
+  if(scroll)document.getElementById("examCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderExam(){
+  examQuestionsEl.innerHTML="";
+  currentExam.forEach((q,i)=>{
+    const fs=document.createElement("fieldset");fs.className="exam-q";
+    fs.innerHTML=`<legend>${46+i}.</legend><div class="exam-inst">${q.inst}</div><div class="exam-text">${esc(q.text)}</div><div class="exam-options">${q.o.map((x,j)=>`<label class="exam-option" data-q="${i}" data-o="${j}"><input type="radio" name="q${i}" value="${j}"><span><strong>${String.fromCharCode(65+j)})</strong> ${esc(x)}</span></label>`).join("")}</div><div class="exam-exp" id="exp${i}"></div>`;
+    examQuestionsEl.appendChild(fs);
+  });
+}
+function esc(s){return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;").replaceAll("\n","<br>")}
+function startTimer(){
+  clearInterval(timerId);seconds=720;updateTimer();
+  timerId=setInterval(()=>{seconds--;updateTimer();if(seconds<=0){clearInterval(timerId);submitExam(true)}},1000);
+}
+function updateTimer(){
+  const m=String(Math.floor(seconds/60)).padStart(2,"0"),s=String(seconds%60).padStart(2,"0");
+  document.getElementById("timer").textContent=`${m}:${s}`;
+}
+function submitExam(auto=false){
+  if(examSubmitted)return;
+  examSubmitted=true;clearInterval(timerId);
+  let score=0;lastMissed=[];
+  currentExam.forEach((q,i)=>{
+    const checked=examForm.querySelector(`input[name="q${i}"]:checked`);
+    const selected=checked?Number(checked.value):-1;
+    if(selected===q.a)score++;else lastMissed.push(q.cat);
+    examForm.querySelectorAll(`[data-q="${i}"]`).forEach(l=>{
+      const oi=Number(l.dataset.o);
+      if(oi===q.a)l.classList.add("correct");
+      if(oi===selected&&selected!==q.a)l.classList.add("wrong");
+    });
+    const exp=document.getElementById(`exp${i}`);
+    exp.classList.add("show");exp.innerHTML=`<strong>Respuesta correcta: ${String.fromCharCode(65+q.a)}</strong><br>${q.e}`;
+  });
+  examForm.querySelectorAll("input").forEach(x=>x.disabled=true);
+  const best=Number(localStorage.getItem("pc6BestScore")||0);
+  if(score>best)localStorage.setItem("pc6BestScore",String(score));
+  updateBest();
+  document.getElementById("resultScore").textContent=`${score}/7`;
+  const title=document.getElementById("resultTitle"),text=document.getElementById("resultText");
+  if(score===7){title.textContent="Excelente: 7 de 7";text.textContent="Dominaste este simulacro aleatorio. Repite otro para confirmar que el rendimiento se mantiene.";masteryBanner.classList.add("show")}
+  else if(score>=5){title.textContent="Muy cerca de la excelencia";text.textContent="Tienes una base fuerte. Haz el refuerzo dirigido de los temas fallados y vuelve a intentarlo."}
+  else if(score>=3){title.textContent="Progreso real, pero todavía inestable";text.textContent="El sistema ha identificado los temas que necesitan refuerzo antes del siguiente simulacro."}
+  else{title.textContent="Volvamos a las reglas clave";text.textContent="No es un fracaso: aún estás mezclando auxiliares, tiempos o concordancia. Usa el refuerzo dirigido y vuelve a probar."}
+  if(auto)text.textContent+=" El tiempo terminó y el sistema calificó automáticamente.";
+  const tags=document.getElementById("missedTags");tags.innerHTML=[...new Set(lastMissed)].map(x=>`<span class="missed-tag">${x}</span>`).join("");
+  document.getElementById("reinforceBtn").classList.toggle("hidden",score===7);
+  resultPanel.classList.add("show");resultPanel.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function updateBest(){
+  const best=Number(localStorage.getItem("pc6BestScore")||0);
+  document.getElementById("bestScore").textContent=best?`${best}/7`:"—";
+}
+function buildRemedial(){
+  const cats=[...new Set(lastMissed)];
+  const qs=[];
+  modules.forEach(m=>{
+    const related=m.bank.filter(q=>cats.some(c=>m.title.toLowerCase().includes(c.toLowerCase().split(" ")[0])||q.e.toLowerCase().includes(c.toLowerCase().split(" ")[0])));
+    if(related.length)qs.push(related[Math.floor(Math.random()*related.length)]);
+  });
+  const fallback=shuffle(modules.flatMap(m=>m.bank)).slice(0,3);
+  const chosen=(qs.length?shuffle(qs):fallback).slice(0,3);
+  remedialArea.innerHTML=`<h3>Refuerzo dirigido antes del siguiente simulacro</h3><p>Responde las tres preguntas. El botón para una nueva PC6 se habilitará cuando las tres estén correctas.</p>${chosen.map((q,i)=>`<div class="remedial-q" data-ri="${i}"><strong>${i+1}. ${q.s}</strong><button class="btn btn-soft" type="button" data-rv="true">Verdadero</button><button class="btn btn-soft" type="button" data-rv="false">Falso</button><div class="feedback" id="rf${i}"></div></div>`).join("")}<button class="btn btn-green" id="afterRemedial" disabled>Generar nuevo simulacro</button>`;
+  remedialArea.classList.add("show");
+  let good=new Set();
+  remedialArea.querySelectorAll("[data-ri]").forEach((box,i)=>{
+    box.querySelectorAll("[data-rv]").forEach(b=>b.addEventListener("click",()=>{
+      const val=b.dataset.rv==="true",q=chosen[i],fb=document.getElementById(`rf${i}`);
+      box.querySelectorAll("[data-rv]").forEach(x=>x.disabled=true);
+      const ok=val===q.a;b.classList.add(ok?"btn-green":"btn-primary");
+      fb.className=`feedback show ${ok?"ok":"bad"}`;fb.innerHTML=`<strong>${ok?"Correcto":"Respuesta corregida"}</strong>${q.e}`;
+      if(ok)good.add(i);else{
+        setTimeout(()=>{box.querySelectorAll("[data-rv]").forEach(x=>x.disabled=false);b.classList.remove("btn-primary")},900)
+      }
+      if(good.size===chosen.length)document.getElementById("afterRemedial").disabled=false;
+    }));
+  });
+  document.getElementById("afterRemedial").addEventListener("click",()=>createExam(true));
+  remedialArea.scrollIntoView({behavior:"smooth",block:"start"});
+}
+examForm.addEventListener("submit",e=>{e.preventDefault();submitExam(false)});
+document.getElementById("clearExam").addEventListener("click",()=>{if(!examSubmitted)examForm.reset()});
+document.getElementById("newExamBtn").addEventListener("click",()=>createExam(true));
+document.getElementById("newExamTop").addEventListener("click",()=>createExam(false));
+document.getElementById("reviewBtn").addEventListener("click",()=>examForm.scrollIntoView({behavior:"smooth",block:"start"}));
+document.getElementById("reinforceBtn").addEventListener("click",buildRemedial);
+updateBest();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal CEPREUNI | PC6</title>
+    <style>
+        :root {
+            --uni: #8f1d2c;
+            --blue: #255c99;
+            --bg: #f3f6fb;
+            --ink: #172033;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--ink);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 18px 48px rgba(31,45,74,.11);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        h1 { color: var(--uni); margin-top: 0; }
+        
+        /* Pantalla de Login */
+        #login-screen input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: 2px solid #d9e1ec;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        #login-screen button {
+            width: 100%;
+            padding: 14px;
+            background: var(--blue);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        #login-screen button:hover { background: #163a5f; }
+        .error { color: red; font-size: 14px; display: none; margin-top: 10px; }
+
+        /* Pantalla del Menú (Oculta por defecto) */
+        #dashboard-screen { display: none; }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .card {
+            background: var(--bg);
+            padding: 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--ink);
+            border: 2px solid transparent;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .card:hover {
+            border-color: var(--blue);
+            background: white;
+            transform: translateY(-3px);
+        }
+        .btn-logout {
+            margin-top: 20px;
+            background: transparent;
+            color: #607087;
+            border: none;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="login-screen">
+        <h1>Entrenador PC6</h1>
+        <p style="color: #607087;">Ingresa la contraseña para acceder</p>
+        
+        <input type="password" id="passInput" placeholder="Contraseña secreta" onkeypress="handleEnter(event)">
+        <button onclick="verificarPassword()">Ingresar</button>
+        <div id="error-msg" class="error">Contraseña incorrecta. Intenta de nuevo.</div>
+    </div>
+
+    <div class="container" id="dashboard-screen">
+        <h1>Tus Simulacros</h1>
+        <p style="color: #607087;">Selecciona el curso a practicar:</p>
+        
+        <div class="grid">
+            <a href="entrenador_pc6_lenguaje_cepreuni.html" class="card">
+                📚 Lenguaje (PC6)
+            </a>
+            <a href="ingles pc6.html" class="card">
+                🌎 Inglés (PC6)
+            </a>
+        </div>
+
+        <button class="btn-logout" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+
+    <script>
+        // LA CONTRASEÑA ES: cepre26
+        const CONTRASEÑA_CORRECTA = "cepre26";
+
+        function verificarPassword() {
+            const input = document.getElementById('passInput').value;
+            const errorMsg = document.getElementById('error-msg');
+            
+            if (input === CONTRASEÑA_CORRECTA) {
+                // Ocultar login, mostrar dashboard
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('dashboard-screen').style.display = 'block';
+                // Borrar el input por seguridad
+                document.getElementById('passInput').value = '';
+                errorMsg.style.display = 'none';
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        // Permite presionar "Enter" para entrar
+        function handleEnter(event) {
+            if (event.key === "Enter") {
+                verificarPassword();
+            }
+        }
+
+        function cerrarSesion() {
+            document.getElementById('dashboard-screen').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
